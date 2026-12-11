@@ -1,7 +1,7 @@
 /* Service worker e-Disiplin: membolehkan pemasangan sebagai aplikasi dan memuatkan rangka aplikasi dengan pantas.
  * Panggilan API ke Apps Script (domain lain) TIDAK pernah disimpan/dicegat, jadi data murid tidak masuk cache. */
-const CACHE = 'edisiplin-v3.0.5';
-const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'edisiplin-v3.0.6';
+const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
