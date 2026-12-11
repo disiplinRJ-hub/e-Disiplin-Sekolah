@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Sistem pengurusan disiplin murid KAFA Raudhatul Jannah">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="e-Disiplin">
+  <title>e-Disiplin KAFA Raudhatul Jannah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #3b82f6;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #dc2626;
+    --warning: #d97706;
+    --success: #16a34a;
+    --info: #0284c7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; }
+  [hidden] { display: none !important; }
+
+  /* Skrin Log Masuk */
+  #loginScreen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); padding: 20px;
+  }
+  .login-box {
+    background: #fff; width: 100%; max-width: 420px; border-radius: 16px;
+    padding: 36px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.4);
+  }
+  .login-logo {
+    width: 56px; height: 56px; background: #eff6ff; color: var(--primary);
+    border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 26px; margin: 0 auto 16px;
+  }
+
+  /* Susun Atur Utama */
+  #appShell { display: none; min-height: 100vh; }
+  .sidebar {
+    width: 260px; background: #0f172a; color: #f8fafc; position: fixed;
+    top: 0; bottom: 0; left: 0; display: flex; flex-direction: column; z-index: 100;
+    transition: transform 0.3s ease;
+  }
+  .sidebar-header { padding: 22px 20px; border-bottom: 1px solid #1e293b; display: flex; align-items: center; gap: 12px; }
+  .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px;
+    color: #cbd5e1; text-decoration: none; font-size: 14px; font-weight: 500;
+    cursor: pointer; margin-bottom: 4px; transition: 0.2s;
+  }
+  .nav-item:hover, .nav-item.active { background: var(--primary-light); color: #fff; }
+  .sidebar-footer { padding: 16px; border-top: 1px solid #1e293b; font-size: 13px; display: grid; gap: 8px; }
+
+  .main-content { margin-left: 260px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; min-width: 0; }
+  .topbar {
+    background: #fff; height: 64px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .page-body { padding: 24px; max-width: 1400px; width: 100%; margin: 0 auto; }
+
+  /* Kad & Grid */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--card); border-radius: 14px; padding: 20px; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .stat-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .card { background: var(--card); border-radius: 14px; border: 1px solid var(--border); padding: 22px; margin-bottom: 20px; }
+  .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+
+  /* Borang & Butang */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .form-group { margin-bottom: 14px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+    font-size: 14px; background: #fff; transition: border 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+
+  .btn {
+    padding: 10px 18px; border-radius: 8px; border: none; font-size: 14px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s;
+  }
+  .btn:disabled { opacity: .6; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #1e40af; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-warning { background: var(--warning); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: #334155; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  /* Jadual & Lencana Status */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: #f8fafc; font-weight: 600; color: #475569; white-space: nowrap; }
+  tr:hover td { background: #f8fafc; }
+
+  .badge { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; display: inline-block; }
+  .badge-baharu { background: #fee2e2; color: #b91c1c; }
+  .badge-tindakan { background: #fef3c7; color: #b45309; }
+  .badge-selesai { background: #dcfce7; color: #15803d; }
+  .badge-ringan { background: #e0f2fe; color: #0369a1; }
+  .badge-sederhana { background: #ffedd5; color: #c2410c; }
+  .badge-berat { background: #fecaca; color: #991b1b; }
+  .badge-off { background: #e2e8f0; color: #475569; }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+    z-index: 200; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-box {
+    background: #fff; border-radius: 14px; max-width: 650px; width: 100%;
+    max-height: 90vh; overflow-y: auto; padding: 24px;
+  }
+  .summary-box { background: #f8fafc; padding: 12px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; line-height: 1.6; white-space: pre-line; }
+  .history-item { padding: 8px 10px; border-left: 3px solid var(--primary); background: #f8fafc; margin-bottom: 8px; font-size: 13px; }
+
+  /* Toast */
+  #toastBox { position: fixed; top: 16px; right: 16px; z-index: 500; display: grid; gap: 8px; max-width: min(380px, calc(100vw - 32px)); }
+  .toast { padding: 12px 16px; border-radius: 10px; color: #fff; font-size: 14px; box-shadow: 0 10px 25px rgba(0,0,0,.2); background: #334155; }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--danger); }
+
+  .login-error { color: var(--danger); font-size: 13px; margin-bottom: 12px; display: none; }
+  .callout { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; }
+
+  /* Kawasan Cetakan Surat & Laporan A4 */
+  #printArea { display: none; }
+  @media print {
+    html, body { background: #fff !important; }
+    body * { visibility: hidden; }
+    #printArea, #printArea * { visibility: visible; }
+    #printArea {
+      display: block !important; position: absolute; left: 0; top: 0; width: 100%;
+      background: #fff; padding: 20mm; color: #000; font-family: 'Times New Roman', serif;
+    }
+    #printArea * { font-family: 'Times New Roman', serif; }
+    .no-print { display: none !important; }
+  }
+
+  /* Responsif Telefon */
+  .menu-toggle { display: none; background: none; border: none; font-size: 20px; cursor: pointer; }
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main-content { margin-left: 0; }
+    .menu-toggle { display: block; }
+    .page-body { padding: 16px; }
+  }
+  /* =====================================================================
+     v3: HURUF BESAR, halaman hadapan 3D, wallpaper dashboard, PWA, surat rasmi
+     ===================================================================== */
+  input[type="text"], input:not([type]), textarea { text-transform: uppercase; }
+  [data-nouc], input[type="email"], input[type="password"], input[type="search"] { text-transform: none; }
+  ::placeholder { opacity: .55; }
+
+  :root { --brand: #0f766e; --brand-2: #14b8a6; --gold: #f5c542; --ink: #0b1220; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { padding-bottom: env(safe-area-inset-bottom, 0); }
+  .center { text-align: center; }
+  .btn-block { width: 100%; justify-content: center; padding: 12px; }
+  .btn-primary { background: linear-gradient(135deg, var(--brand), #0d5f59); }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #0d9488, var(--brand)); }
+
+  /* ---------- Halaman hadapan ---------- */
+  #loginScreen {
+    position: relative; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+    align-items: stretch; justify-content: flex-start; padding: 0; overflow: hidden;
+    background:
+      radial-gradient(1200px 700px at 15% 10%, rgba(20,184,166,.35), transparent 60%),
+      radial-gradient(900px 600px at 90% 90%, rgba(245,197,66,.22), transparent 60%),
+      linear-gradient(160deg, #04141a 0%, #062a2e 45%, #0b3b3a 100%);
+  }
+  .hero-scene { position: absolute; inset: 0; z-index: 0; }
+  .hero-scene.no-webgl::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 48px 48px; transform: perspective(600px) rotateX(55deg) translateY(30%); animation: gridmove 9s linear infinite;
+  }
+  @keyframes gridmove { to { background-position: 0 96px, 96px 0; } }
+  .hero-overlay { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(90deg, rgba(4,20,26,.55) 0%, rgba(4,20,26,.15) 55%, rgba(4,20,26,.45) 100%); }
+
+  .login-wrap {
+    position: relative; z-index: 2; flex: 1; width: 100%; max-width: 1240px; margin: 0 auto;
+    display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center;
+    padding: 36px 28px 16px; padding-top: max(36px, env(safe-area-inset-top));
+  }
+  .hero-copy { color: #e6fffb; }
+  .bismillah { font-family: 'Amiri', serif; font-size: clamp(22px, 3vw, 34px); color: var(--gold); margin-bottom: 14px; text-align: left; direction: rtl; text-shadow: 0 2px 20px rgba(245,197,66,.4); }
+  .hero-title { display: flex; flex-direction: column; line-height: 1.05; margin-bottom: 14px; }
+  .hero-title .t1 { font-size: clamp(34px, 5.4vw, 64px); font-weight: 800; letter-spacing: -1px; background: linear-gradient(90deg, #ffffff, #99f6e4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero-title .t2 { font-size: clamp(18px, 2.6vw, 30px); font-weight: 700; color: var(--gold); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 8px; }
+  .hero-sub { font-size: clamp(14px, 1.5vw, 17px); color: #c4f1ea; max-width: 520px; line-height: 1.6; margin-bottom: 18px; }
+  .hero-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+  .hero-chips li { padding: 8px 14px; border-radius: 99px; font-size: 13px; font-weight: 600; color: #d9fffa;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(6px); }
+  .hero-chips i { color: var(--gold); margin-right: 6px; }
+
+  .login-box {
+    max-width: 440px; width: 100%; justify-self: end; border-radius: 22px; padding: 26px 26px 22px;
+    background: rgba(255,255,255,.94); backdrop-filter: blur(14px);
+    box-shadow: 0 30px 70px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.35) inset;
+    max-height: calc(100vh - 110px); overflow-y: auto;
+  }
+  .login-logo-wrap { display: flex; justify-content: center; margin-bottom: 8px; }
+  .login-logo-img { width: 84px; height: 84px; object-fit: contain; border-radius: 50%; background: #fff; padding: 4px; box-shadow: 0 8px 24px rgba(15,118,110,.35); }
+  .login-logo { width: 72px; height: 72px; margin: 0; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: 0 8px 24px rgba(15,118,110,.4); }
+  .login-title { text-align: center; font-size: 20px; font-weight: 800; color: var(--ink); line-height: 1.25; margin-bottom: 14px; }
+  .login-title span { display: block; font-size: 13px; font-weight: 700; color: var(--brand); letter-spacing: 1.2px; text-transform: uppercase; margin-top: 2px; }
+
+  .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #e2e8f0; border-radius: 12px; padding: 4px; margin-bottom: 12px; }
+  .auth-tab { border: 0; background: transparent; padding: 10px; border-radius: 9px; font-weight: 700; font-size: 14px; color: #475569; cursor: pointer; transition: .2s; }
+  .auth-tab.active { background: #fff; color: var(--brand); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+
+  .caps-note { display: flex; gap: 10px; align-items: flex-start; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; margin-bottom: 14px; line-height: 1.45; }
+  .caps-note i { margin-top: 2px; color: #d97706; }
+  .small-note { margin-bottom: 12px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .check-row { display: flex !important; gap: 10px; align-items: flex-start; font-size: 12.5px; font-weight: 500; line-height: 1.45; margin-bottom: 14px; cursor: pointer; }
+  .check-row input { width: 18px; height: 18px; margin-top: 2px; flex: none; accent-color: var(--brand); }
+  .check-row a, .footer-links a { color: var(--brand); font-weight: 600; }
+  .login-error { color: var(--danger); font-size: 13px; margin-bottom: 12px; display: none; background: #fef2f2; border: 1px solid #fecaca; padding: 8px 12px; border-radius: 8px; }
+  .login-ok { color: #166534; font-size: 13px; margin-bottom: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 10px 12px; border-radius: 8px; }
+  .hp-field { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .install-row { margin-top: 12px; }
+  .ios-hint { font-size: 12.5px; color: #334155; background: #f1f5f9; padding: 8px 12px; border-radius: 8px; margin-top: 8px; }
+
+  .site-footer { position: relative; z-index: 2; text-align: center; padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0)); color: #a7ddd5; font-size: 12.5px; background: linear-gradient(0deg, rgba(4,20,26,.75), transparent); }
+  .site-footer .footer-links a { color: #99f6e4; }
+  .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 4px; }
+  .footer-links span { opacity: .5; }
+  .footer-copy { opacity: .85; }
+  .app-footer { margin-top: auto; text-align: center; padding: 18px 16px 22px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); background: rgba(255,255,255,.6); }
+
+  @media (max-width: 900px) {
+    .login-wrap { grid-template-columns: 1fr; gap: 14px; padding: 20px 14px 8px; }
+    .hero-copy { text-align: center; }
+    .hero-title .t2 { margin-top: 4px; }
+    .hero-sub, .hero-chips { display: none; }
+    .bismillah { text-align: center; margin-bottom: 8px; }
+    .login-box { justify-self: center; max-height: none; }
+    .hero-overlay { background: rgba(4,20,26,.45); }
+  }
+
+  /* ---------- Wallpaper & Dashboard ---------- */
+  .main-content {
+    background:
+      radial-gradient(900px 420px at 100% -5%, rgba(20,184,166,.16), transparent 60%),
+      radial-gradient(700px 380px at -5% 35%, rgba(245,197,66,.12), transparent 60%),
+      var(--bg);
+  }
+  .dash-hero {
+    position: relative; overflow: hidden; border-radius: 20px; margin-bottom: 22px; min-height: 190px;
+    background: linear-gradient(135deg, #06303a 0%, #0f766e 60%, #14b8a6 120%);
+    box-shadow: 0 20px 40px -18px rgba(6,48,58,.7); color: #fff; display: flex; align-items: center;
+    perspective: 900px;
+  }
+  .dash-hero .scene-box { position: absolute; inset: 0; z-index: 0; }
+  .dash-hero .scene-box.no-webgl::before { content: ""; position: absolute; right: 6%; top: 50%; width: 150px; height: 150px; margin-top: -75px;
+    background: linear-gradient(135deg, rgba(255,255,255,.25), rgba(245,197,66,.5)); border-radius: 26px; transform: rotateX(55deg) rotateZ(35deg); animation: floaty 5s ease-in-out infinite; }
+  @keyframes floaty { 50% { transform: rotateX(55deg) rotateZ(215deg) translateY(-10px); } }
+  .dash-hero-copy { position: relative; z-index: 1; padding: 26px 28px; max-width: 62%; }
+  .dash-hero-copy small { color: #99f6e4; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; font-size: 11.5px; }
+  .dash-hero-copy h2 { font-size: clamp(20px, 3vw, 30px); font-weight: 800; margin: 4px 0 6px; line-height: 1.2; }
+  .dash-hero-copy p { color: #d6fff9; font-size: 13.5px; line-height: 1.5; }
+  @media (max-width: 700px) { .dash-hero-copy { max-width: 100%; padding: 20px; } .dash-hero { min-height: 160px; } }
+
+  .stat-card { transition: transform .25s, box-shadow .25s; }
+  .stat-card:hover { transform: translateY(-3px) perspective(600px) rotateX(2deg); box-shadow: 0 14px 28px -14px rgba(15,23,42,.35); }
+  .meter { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 6px 0 10px; }
+  .meter > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #14b8a6, #0f766e); }
+  .meter.warn > i { background: linear-gradient(90deg, #f59e0b, #d97706); }
+  .meter.bad > i { background: linear-gradient(90deg, #ef4444, #b91c1c); }
+  .mini-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 8px; }
+  .mini-stats div { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 12px; color: var(--muted); }
+  .mini-stats b { display: block; font-size: 20px; color: var(--text); }
+  .badge-menunggu { background: #fef3c7; color: #b45309; }
+  .badge-ditolak { background: #fee2e2; color: #b91c1c; }
+  .sidebar-header .side-logo-img { width: 40px; height: 40px; object-fit: contain; border-radius: 50%; background: #fff; padding: 2px; }
+
+  /* ---------- Rujukan (privasi, FAQ dll.) ---------- */
+  .legal-box { max-width: 760px; }
+  .legal-body { font-size: 13.5px; line-height: 1.65; color: #1e293b; }
+  .legal-body h4 { margin: 14px 0 4px; font-size: 14px; color: var(--brand); }
+  .legal-body ul { margin: 6px 0 6px 20px; }
+  .lang-bar { display: flex; gap: 8px; margin-bottom: 8px; }
+  .faq-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; background: #f8fafc; }
+  .faq-item summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+  .faq-item div { margin-top: 8px; color: #334155; }
+
+  /* ---------- Telefon / aplikasi ---------- */
+  @media (max-width: 900px) {
+    input, select, textarea { font-size: 16px; }              /* elak zum automatik iOS */
+    .btn, .nav-item, .auth-tab { min-height: 44px; }
+    .topbar { padding-top: env(safe-area-inset-top, 0); height: calc(64px + env(safe-area-inset-top, 0)); }
+    .form-row { grid-template-columns: 1fr; gap: 0; }
+  }
+  @media (display-mode: standalone) { .install-row { display: none; } }
+
+  /* ---------- Surat rasmi (cetakan A4) ---------- */
+  @page { size: A4; margin: 0; }
+  #printArea { color: #000; font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 1.45; }
+  #printArea .lh { display: flex; align-items: center; gap: 16px; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 14px; }
+  #printArea .lh img { width: 74px; height: 74px; object-fit: contain; }
+  #printArea .lh .lh-text { flex: 1; text-align: center; }
+  #printArea .lh h2 { font-size: 16pt; margin: 0; letter-spacing: .5px; text-transform: uppercase; }
+  #printArea .lh p { margin: 2px 0 0; font-size: 10pt; }
+  #printArea .meta { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 11.5pt; }
+  #printArea .addr { margin-bottom: 12px; text-transform: uppercase; }
+  #printArea .perkara { font-weight: bold; text-transform: uppercase; text-decoration: underline; margin: 10px 0; }
+  #printArea .para { display: flex; gap: 10px; margin-bottom: 8px; text-align: justify; }
+  #printArea .para.inden { text-indent: 12.7mm; }
+  #printArea .para .no { width: 22px; flex: none; }
+  #printArea table.kes { width: auto; margin: 4px 0 10px 0; border-collapse: collapse; font-size: 11.5pt; }
+  #printArea table.kes td { border: none; padding: 1px 10px 1px 0; vertical-align: top; }
+  #printArea .sign { display: flex; gap: 28px; margin-top: 26px; page-break-inside: avoid; break-inside: avoid; }
+  #printArea .sign > div { flex: 1; font-size: 11pt; }
+  #printArea .sign .line { height: 54px; border-bottom: 1px dotted #000; margin-bottom: 4px; }
+  #printArea .foot-note { margin-top: 14px; font-size: 9pt; text-align: center; border-top: 1px solid #000; padding-top: 4px; }
+  @media print {
+    #printArea { padding: 18mm 20mm 16mm !important; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    #printArea * { box-sizing: border-box; }
+  }
+
+  /* Logo KAFA (berbentuk perisai, bukan bulat) */
+  .login-logo-img { width: auto; height: 104px; max-width: 100%; border-radius: 0; background: transparent; padding: 0; box-shadow: none; filter: drop-shadow(0 8px 14px rgba(15,118,110,.35)); }
+  .sidebar-header .side-logo-img { width: auto; height: 44px; border-radius: 0; background: transparent; padding: 0; }
+  #printArea .lh img { width: auto; height: 86px; }
+
+  /* Meter kekuatan kata laluan */
+  .pw-meter { margin-top: 8px; }
+  .pw-bar { height: 8px; border-radius: 99px; background: #e2e8f0; overflow: hidden; }
+  .pw-bar i { display: block; height: 100%; border-radius: 99px; transition: width .2s; }
+  .pw-bar.bad i { background: #dc2626; } .pw-bar.mid i { background: #f59e0b; } .pw-bar.good i { background: #16a34a; }
+  .pw-label { font-size: 12px; margin: 4px 0; } .pw-label.bad { color: #b91c1c; } .pw-label.mid { color: #b45309; } .pw-label.good { color: #15803d; }
+  .pw-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; font-size: 11.5px; }
+  .pw-list li.ok { color: #15803d; } .pw-list li.no { color: #94a3b8; }
+  .pw-list i { width: 14px; }
+</style>
+</head>
+<body>
+
+<div id="toastBox" aria-live="polite"></div>
+
+<!-- ==================== SKRIN LOG MASUK / DAFTAR ==================== -->
+<div id="loginScreen">
+  <div id="heroScene" class="hero-scene" aria-hidden="true"></div>
+  <div class="hero-overlay" aria-hidden="true"></div>
+
+  <div class="login-wrap">
+    <section class="hero-copy">
+      <div class="bismillah" lang="ar" dir="rtl">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+      <h1 class="hero-title"><span class="t1">e-Disiplin</span><span class="t2">KAFA Raudhatul Jannah</span></h1>
+      <p class="hero-sub">Sistem pengurusan sahsiah &amp; rekod disiplin murid yang kemas, selamat dan mudah.</p>
+      <ul class="hero-chips">
+        <li><i class="fa-solid fa-file-circle-plus"></i> Laporan Kes</li>
+        <li><i class="fa-solid fa-gavel"></i> Tindakan &amp; Susulan</li>
+        <li><i class="fa-solid fa-envelope-open-text"></i> Surat Rasmi</li>
+        <li><i class="fa-solid fa-chart-pie"></i> Statistik</li>
+      </ul>
+    </section>
+
+    <section class="login-box" aria-label="Log masuk atau daftar akaun">
+      <div class="login-logo-wrap">
+        <img id="loginLogoImg" class="login-logo-img" alt="Logo KAFA Raudhatul Jannah" hidden>
+        <div id="loginLogoIcon" class="login-logo"><i class="fa-solid fa-shield-halved"></i></div>
+      </div>
+      <h2 class="login-title">e-Disiplin <span>KAFA Raudhatul Jannah</span></h2>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-act="auth-tab" data-tab="login" role="tab">Log Masuk</button>
+        <button type="button" class="auth-tab" data-act="auth-tab" data-tab="register" role="tab">Daftar Akaun</button>
+      </div>
+
+      <!-- LOG MASUK -->
+      <div id="paneLogin">
+        <div class="login-error" id="loginError"></div>
+        <form data-form="login" autocomplete="on">
+          <div class="form-group">
+            <label for="loginUser"><i class="fa-solid fa-user"></i> ID Pengguna</label>
+            <input type="text" id="loginUser" autocomplete="username" autocapitalize="characters" placeholder="CONTOH: USTAZ.AHMAD" required>
+          </div>
+          <div class="form-group">
+            <label for="loginPass"><i class="fa-solid fa-lock"></i> Kata Laluan</label>
+            <input type="password" id="loginPass" autocomplete="current-password" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btnLogin"><i class="fa-solid fa-right-to-bracket"></i> Log Masuk Sistem</button>
+        </form>
+        <p class="muted small center" style="margin-top:12px;">Belum ada akaun? Klik <b>Daftar Akaun</b>. Lupa kata laluan? Hubungi Admin.</p>
+      </div>
+
+      <!-- DAFTAR SENDIRI -->
+      <div id="paneRegister" hidden>
+        <div class="login-error" id="srError"></div>
+        <div class="login-ok" id="srOk" hidden></div>
+        <div class="caps-note"><i class="fa-solid fa-triangle-exclamation"></i>
+        <div><b>PERINGATAN:</b> SILA TULIS SEMUA MAKLUMAT DALAM <u>HURUF BESAR</u>.<br>
+        <small>E-mel tidak ditukar. Kata laluan: sekurang-kurangnya 6 aksara, ada huruf dan nombor (huruf besar/kecil dibezakan).</small></div></div>
+        <form data-form="selfRegister" autocomplete="off" id="srForm">
+          <div class="form-group"><label for="srNama">Nama Penuh</label><input type="text" id="srNama" maxlength="100" required></div>
+          <div class="form-row">
+            <div class="form-group"><label for="srJantina">Jantina</label>
+              <select id="srJantina" required><option value="">-- PILIH --</option><option value="LELAKI">1) LELAKI</option><option value="PEREMPUAN">2) PEREMPUAN</option></select></div>
+            <div class="form-group"><label for="srRole">Peranan</label>
+              <select id="srRole" required><option value="Guru">GURU</option><option value="Unit Disiplin">UNIT DISIPLIN</option></select></div>
+          </div>
+          <div class="form-group"><label for="srJawatan">Jawatan</label><input type="text" id="srJawatan" maxlength="80" placeholder="CONTOH: GURU KELAS 4 AMANAH" required></div>
+          <div class="form-group"><label for="srUser">ID Pengguna (untuk log masuk)</label><input type="text" id="srUser" maxlength="30" placeholder="HURUF/NOMBOR, TANPA RUANG" required></div>
+          <div class="form-group"><label for="srEmail">E-mel (pilihan, untuk notifikasi)</label><input type="email" id="srEmail" maxlength="120" autocomplete="off"></div>
+          <div class="form-group"><label for="srPass"><i class="fa-solid fa-lock"></i> Kata Laluan </label>
+            <input type="password" id="srPass" minlength="6" autocomplete="new-password" data-pwcheck data-pw-user="srUser" data-pw-name="srNama" required>
+            <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;" data-act="suggest-pw" data-p1="srPass" data-p2="srPass2"><i class="fa-solid fa-wand-magic-sparkles"></i> Cadangkan kata laluan</button></div>
+          <div class="form-group"><label for="srPass2">Sahkan Kata Laluan</label><input type="password" id="srPass2" autocomplete="new-password" required></div>
+          <div class="form-group" id="srKodWrap" hidden><label for="srKod">Kod Pendaftaran (daripada Admin)</label><input type="text" id="srKod" maxlength="30" autocomplete="off"></div>
+          <input type="text" id="srWebsite" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" data-nouc>
+          <label class="check-row"><input type="checkbox" id="srAgree" required>
+            <span>Saya telah membaca dan bersetuju dengan <a href="#" data-act="legal" data-doc="privasi">Dasar Privasi</a> dan <a href="#" data-act="legal" data-doc="terma">Terma &amp; Syarat</a>.</span></label>
+          <button type="submit" class="btn btn-primary btn-block" id="btnSelfReg"><i class="fa-solid fa-user-plus"></i> Hantar Pendaftaran</button>
+        </form>
+        <p class="muted small center" style="margin-top:10px;">Akaun akan aktif selepas <b>diluluskan oleh Admin</b>.</p>
+        <p class="muted small center" id="srClosed" hidden style="color:var(--danger);">Pendaftaran sendiri ditutup. Sila hubungi Admin.</p>
+      </div>
+
+      <div class="install-row">
+        <button type="button" class="btn btn-outline btn-block" id="btnInstall" data-act="install-app" hidden><i class="fa-solid fa-mobile-screen-button"></i> Pasang Aplikasi di Telefon</button>
+        <div class="ios-hint" id="iosHint" hidden><i class="fa-solid fa-arrow-up-from-bracket"></i> iPhone: ketik <b>Kongsi</b> kemudian <b>Tambah ke Skrin Utama</b>.</div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-links">
+      <a href="#" data-act="legal" data-doc="privasi">Dasar Privasi</a><span>•</span>
+      <a href="#" data-act="legal" data-doc="terma">Terma &amp; Syarat</a><span>•</span>
+      <a href="#" data-act="legal" data-doc="faq">FAQ</a><span>•</span>
+      <a href="#" data-act="legal" data-doc="hakcipta">Hak Cipta</a><span>•</span>
+      <a href="#" data-act="legal" data-doc="versi">Versi <span class="app-ver"></span></a>
+    </div>
+    <div class="footer-copy">&copy; <span class="app-year"></span> e-Disiplin KAFA Raudhatul Jannah. Hak cipta terpelihara. Dilindungi di bawah PDPA 2010.</div>
+  </footer>
+</div>
+
+<!-- ==================== APLIKASI UTAMA ==================== -->
+<div id="appShell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <img id="sideLogoImg" class="side-logo-img" alt="" hidden>
+      <i id="sideLogoIcon" class="fa-solid fa-shield-halved fa-xl" style="color:#5eead4;"></i>
+      <div>
+        <div style="font-weight:800; font-size:15px; letter-spacing:.3px;">e-DISIPLIN</div>
+        <div style="font-size:11px; color:#94a3b8;" id="sideSchoolYear">KAFA RAUDHATUL JANNAH</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="navMenu"></nav>
+    <div class="sidebar-footer">
+      <div>
+        <div style="font-weight:600;" id="userDisplayName">-</div>
+        <div style="color:#94a3b8; font-size:12px;" id="userDisplayRole">-</div>
+      </div>
+      <button class="btn btn-outline btn-sm" style="justify-content:center;" data-act="open-profile"><i class="fa-solid fa-envelope"></i> Profil &amp; E-mel</button>
+      <button class="btn btn-outline btn-sm" style="justify-content:center;" data-act="open-password"><i class="fa-solid fa-key"></i> Tukar Kata Laluan</button>
+      <button class="btn btn-danger btn-sm" style="justify-content:center;" data-act="logout"><i class="fa-solid fa-power-off"></i> Log Keluar</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="menu-toggle" data-act="toggle-sidebar" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+        <h3 id="pageTitle" style="font-size:17px;">Dashboard Utama</h3>
+      </div>
+      <button class="btn btn-outline btn-sm" data-act="refresh"><i class="fa-solid fa-rotate"></i> Segar Semula</button>
+    </header>
+    <div class="page-body" id="pageContainer"></div>
+    <footer class="app-footer no-print">
+      <div class="footer-links">
+        <a href="#" data-act="legal" data-doc="privasi">Dasar Privasi</a><span>•</span>
+        <a href="#" data-act="legal" data-doc="terma">Terma &amp; Syarat</a><span>•</span>
+        <a href="#" data-act="legal" data-doc="faq">FAQ</a><span>•</span>
+        <a href="#" data-act="legal" data-doc="hakcipta">Hak Cipta</a><span>•</span>
+        <a href="#" data-act="legal" data-doc="versi">Versi <span class="app-ver"></span></a>
+      </div>
+      <div class="footer-copy">&copy; <span class="app-year"></span> e-Disiplin KAFA Raudhatul Jannah. Hak cipta terpelihara.</div>
+    </footer>
+  </main>
+</div>
+
+<!-- ==================== MODAL BUTIRAN & TINDAKAN KES ==================== -->
+<div class="modal-backdrop" id="caseModal">
+  <div class="modal-box">
+    <div class="card-title">
+      <span><i class="fa-solid fa-folder-open"></i> Butiran Kes</span>
+      <button class="btn btn-outline btn-sm" data-act="close-modal" data-modal="caseModal">Tutup</button>
+    </div>
+    <div id="modalCaseSummary" class="summary-box"></div>
+    <div id="modalProofBtn" style="margin-bottom:14px;"></div>
+
+    <div id="actionFormWrap">
+      <form data-form="action">
+        <input type="hidden" id="actNoRujukan">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="actJenis">Tindakan Diambil / Pengesahan</label>
+            <select id="actJenis" required></select>
+          </div>
+          <div class="form-group">
+            <label for="actStatus">Kemaskini Status Kes</label>
+            <select id="actStatus" required>
+              <option value="Dalam Tindakan">Dalam Tindakan</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="actCatatan">Catatan Susulan Unit Disiplin (HURUF BESAR)</label>
+          <textarea id="actCatatan" rows="3" maxlength="2000" placeholder="BUTIRAN SIASATAN, PENGAKUAN MURID ATAU KEPUTUSAN MESYUARAT DISIPLIN..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" id="btnAction"><i class="fa-solid fa-check"></i> Simpan Tindakan</button>
+      </form>
+    </div>
+
+    <div style="margin-top:20px;">
+      <h4 style="font-size:14px; margin-bottom:10px;">Sejarah Tindakan Kes Ini</h4>
+      <div id="modalActionHistory"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL BUKTI ==================== -->
+<div class="modal-backdrop" id="proofModal">
+  <div class="modal-box">
+    <div class="card-title">
+      <span><i class="fa-solid fa-image"></i> Bukti Sokongan</span>
+      <button class="btn btn-outline btn-sm" data-act="close-modal" data-modal="proofModal">Tutup</button>
+    </div>
+    <div id="proofBody" style="text-align:center;"></div>
+  </div>
+</div>
+
+<!-- ==================== MODAL TUKAR KATA LALUAN ==================== -->
+<div class="modal-backdrop" id="pwModal">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="card-title">
+      <span><i class="fa-solid fa-key"></i> Tukar Kata Laluan</span>
+      <button class="btn btn-outline btn-sm" id="pwCloseBtn" data-act="close-modal" data-modal="pwModal">Tutup</button>
+    </div>
+    <div class="callout" id="pwForceNote" hidden>Kata laluan anda adalah sementara atau tidak memenuhi syarat. Sila tetapkan kata laluan baharu sebelum meneruskan.</div>
+    <form data-form="password" autocomplete="off">
+      <div class="form-group"><label for="pwOld">Kata Laluan Semasa</label><input type="password" id="pwOld" autocomplete="current-password" required></div>
+      <div class="form-group"><label for="pwNew">Kata Laluan Baharu</label><input type="password" id="pwNew" autocomplete="new-password" minlength="6" data-pwcheck data-pw-user="@me" data-pw-name="@me" required>
+        <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;" data-act="suggest-pw" data-p1="pwNew" data-p2="pwNew2"><i class="fa-solid fa-wand-magic-sparkles"></i> Cadangkan kata laluan</button></div>
+      <div class="form-group"><label for="pwNew2">Sahkan Kata Laluan Baharu</label><input type="password" id="pwNew2" autocomplete="new-password" required></div>
+      <button type="submit" class="btn btn-primary" id="btnPw"><i class="fa-solid fa-check"></i> Simpan</button>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== MODAL EDIT DATA INDUK ==================== -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal-box" style="max-width:480px;">
+    <div class="card-title">
+      <span id="editTitle">Edit</span>
+      <button class="btn btn-outline btn-sm" data-act="close-modal" data-modal="editModal">Tutup</button>
+    </div>
+    <div class="caps-note small-note"><i class="fa-solid fa-triangle-exclamation"></i><div>SILA ISI DALAM <b>HURUF BESAR</b>.</div></div>
+    <form data-form="edit">
+      <div id="editBody"></div>
+      <button type="submit" class="btn btn-primary" id="btnEdit"><i class="fa-solid fa-check"></i> Simpan Perubahan</button>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== MODAL PROFIL & E-MEL ==================== -->
+<div class="modal-backdrop" id="profileModal">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="card-title">
+      <span><i class="fa-solid fa-envelope"></i> Profil &amp; E-mel Notifikasi</span>
+      <button class="btn btn-outline btn-sm" data-act="close-modal" data-modal="profileModal">Tutup</button>
+    </div>
+    <form data-form="profile">
+      <div class="form-group"><label for="profEmail">Alamat E-mel</label>
+        <input type="email" id="profEmail" maxlength="120" placeholder="nama@contoh.com">
+        <div class="muted small" style="margin-top:4px;">Unit Disiplin/Admin menerima e-mel apabila ada kes baharu. Guru menerima e-mel apabila kes yang dilaporkan dikemaskini. Kosongkan untuk berhenti menerima e-mel.</div></div>
+      <button type="submit" class="btn btn-primary" id="btnProfile"><i class="fa-solid fa-check"></i> Simpan</button>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== MODAL ARKIB & RESET ==================== -->
+<div class="modal-backdrop" id="archiveModal">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="card-title">
+      <span><i class="fa-solid fa-box-archive"></i> Arkib &amp; Reset Data</span>
+      <button class="btn btn-outline btn-sm" data-act="close-modal" data-modal="archiveModal">Tutup</button>
+    </div>
+    <div class="callout">Kes berstatus <b>SELESAI</b> (dan tindakannya) dipindahkan ke <b>fail Google Sheet baharu</b>, kemudian dikosongkan daripada sistem supaya kembali pantas.
+      Data hanya dipadam <b>selepas</b> fail arkib disahkan lengkap. Kes yang belum selesai tidak disentuh. Nombor rujukan tidak akan berulang.</div>
+    <form data-form="archive">
+      <div class="form-group"><label for="arcTahun">Tahun kes yang diarkibkan</label><select id="arcTahun"></select></div>
+      <label class="check-row"><input type="checkbox" id="arcAudit"><span>Arkibkan juga Log Audit lama (200 rekod terkini dikekalkan)</span></label>
+      <div class="form-group" style="margin-top:12px;"><label for="arcConfirm">Taip <b>ARKIB</b> untuk mengesahkan</label><input type="text" id="arcConfirm" autocomplete="off" required></div>
+      <button type="submit" class="btn btn-warning" id="btnArchive"><i class="fa-solid fa-box-archive"></i> Mulakan Arkib &amp; Reset</button>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== MODAL RUJUKAN (PRIVASI / TERMA / FAQ / HAK CIPTA / VERSI) ==================== -->
+<div class="modal-backdrop" id="legalModal">
+  <div class="modal-box legal-box">
+    <div class="card-title">
+      <span id="legalTitle">-</span>
+      <button class="btn btn-outline btn-sm" data-act="close-modal" data-modal="legalModal">Tutup</button>
+    </div>
+    <div id="legalLangBar" class="lang-bar" hidden>
+      <button type="button" class="btn btn-outline btn-sm" data-act="legal-lang" data-lang="BM">Bahasa Melayu</button>
+      <button type="button" class="btn btn-outline btn-sm" data-act="legal-lang" data-lang="EN">English</button>
+    </div>
+    <div id="legalBody" class="legal-body"></div>
+  </div>
+</div>
+
+<!-- ==================== KAWASAN CETAKAN A4 ==================== -->
+<div id="printArea"></div>
+
+<script src="config.js"></script>
+<script>
+// LOGO KAFA RAUDHATUL JANNAH (data URI). Untuk menukar logo: node scripts/set-logo.js lokasi/logo.png
+window.EDISIPLIN_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS8AAAF8CAMAAACpGs2zAAABgFBMVEVnqJDZ1B1fTyasqR7l5EiOIiez2suRpZ3VISzW7+ZWbGKnqUwYb06cZFrCShxLNy/IK0HDuRk0Ryp9giW9wigaHCErhWJuh2+W0bwQGg5EPUGTMEWCbCbOvEsBZD0AAAD98gP9/v4EAwIGZUELWDkJFgz67QW2TCfRJCu1Uy8ORzAIJhcMOCX8+SgEAwMCAgEAAADt5yuRRi8rCQctFgwEAwMEBAMSXEEtJw0CAgLo6OdPSBVzNyfMxizV19atpypJGRNRJBmmpqba1iuOhycnJydISEi2uLduaBkJMh3CUizHx8c2NjZXV1eIiIiVlpW5TBxnaGfk2ypFOhJZVBc4NRF2dnWZlSq5tSptppFjWRfCTCjFuyyv18gqdlmUxbKvJzGGOylLiHBpKyN4dyZ4dRpvaCWTJSykmigLLCKNhxmKt6aEeSZkKRxrmoi3URw3hGdSlHrU6uNGDBBrFhuEexqaUTIma1FYKyKpyLvL49k3fWJtMxyZlhyxqBtyGSP4IjJ4AAAAgHRSTlP/////////////////////////////////If/////+AP///f7+/v/////+/v7/z1At/////4+w/v9u/////////////////////v///v/////////////////////////////////////+/////////////////////////////8y9iGAAAEZxSURBVHja7X0He9tG1i4lt9hp23e/794rkSiUWSCSFsUimqIsUr33brnIirtjpzh2Euev3zlnBsAMMKikyu4azz5ZWWLBvDjnzHvqJAYv41VRyFW4jHeWuLx4FT/jFeoqjI4Of5av8NcogJVTlMpnvELjlVMJYKOf8QqJl66pmk4krFL/jFeQ8QJbn1UH1CyopVL/jJffVUdLT+AaYIBVPuPldyFceRXwGlDzn/EKkC4kEjmijBQwYvOHR+v1z3jJryJKVw6VEQGr5tCGjX7GyxuvHEClUrwGBhCw4eJnvKTqCHBVGVL0ApX8jJcPXJoA14CKKln/jJec1uergJEAGO6So8XPeDlsF6GpenbAMvUWXJRWDFcqlwOzS4JXYRjgojsjDxj8Q83ql8fqXwq8iqMS08WBpuU+4+UQLiWvDXhe1IgNFz7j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';
+</script>
+<script>
+/**
+ * Kandungan rujukan pengguna: Dasar Privasi (PDPA 2010), Terma & Syarat, Soalan Lazim, Hak Cipta, Versi.
+ * PENTING: ini templat awam. Pihak pengurusan KAFA hendaklah menyemak dan menyesuaikannya (cth. nama pengawal data,
+ * tempoh penyimpanan, maklumat hubungan) dengan nasihat pihak berkuasa agama / penasihat undang-undang.
+ */
+window.EDLegal = (function () {
+  'use strict';
+  const APP = { nama: 'e-Disiplin KAFA Raudhatul Jannah', versi: '3.0.1', tahun: new Date().getFullYear() };
+  const esc = v => String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function contact(s) {
+    s = s || {};
+    const parts = [];
+    if (s.emelSekolah) parts.push('E-mel: <b>' + esc(s.emelSekolah) + '</b>');
+    if (s.telSekolah) parts.push('Telefon: <b>' + esc(s.telSekolah) + '</b>');
+    return parts.length ? parts.join(' &nbsp;|&nbsp; ') : 'Pentadbir Sistem KAFA (melalui pejabat KAFA)';
+  }
+
+  function privasiBM(s) {
+    const nama = esc((s && s.namaSekolah) || 'KAFA RAUDHATUL JANNAH');
+    return `
+    <h4>1. Pengenalan</h4>
+    <p>${nama} ("<b>KAFA</b>") menggunakan sistem ${esc(APP.nama)} untuk merekod dan mengurus disiplin murid. Notis ini dikeluarkan menurut
+    <b>Akta Perlindungan Data Peribadi 2010 (PDPA 2010)</b> (sebagaimana dipinda 2024) untuk menerangkan bagaimana data peribadi anda diproses.</p>
+    <h4>2. Data peribadi yang dikumpul</h4>
+    <ul>
+      <li><b>Murid:</b> nama, No. Kad Pengenalan, jantina, kelas, alamat, nama dan No. telefon ibu bapa/penjaga, serta rekod kes disiplin (tarikh, tempat, kesalahan, huraian, tindakan) dan bukti sokongan (gambar/dokumen).</li>
+      <li><b>Pengguna sistem (guru/pegawai):</b> nama, ID pengguna, jantina, jawatan, e-mel (jika diberi), kata laluan (disimpan dalam bentuk hash) dan log aktiviti.</li>
+    </ul>
+    <h4>3. Tujuan pemprosesan</h4>
+    <p>Mengurus rekod disiplin dan sahsiah, bimbingan dan kaunseling, berkomunikasi dengan ibu bapa/penjaga, menyediakan laporan dalaman, serta menjaga keselamatan sistem (log audit).</p>
+    <h4>4. Pendedahan kepada pihak lain</h4>
+    <p>Data hanya boleh diakses oleh guru/pegawai KAFA yang diberi kuasa mengikut peranan. Data boleh didedahkan kepada pihak berkuasa agama/pendidikan atau penguat kuasa undang-undang apabila dikehendaki oleh undang-undang. Data disimpan menggunakan perkhidmatan <b>Google (Sheets, Drive, Apps Script)</b> yang mungkin berpusat di luar Malaysia.</p>
+    <h4>5. Data sensitif</h4>
+    <p>Sesetengah rekod kesalahan serius (contohnya yang melibatkan jenayah) mungkin tergolong sebagai data peribadi sensitif. Data ini hanya diproses dengan kebenaran ibu bapa/penjaga atau sebagaimana dibenarkan undang-undang, dan akses dihadkan kepada Unit Disiplin dan Admin.</p>
+    <h4>6. Murid di bawah umur 18 tahun</h4>
+    <p>Persetujuan bagi pemprosesan data murid diberikan oleh ibu bapa/penjaga.</p>
+    <h4>7. Wajib atau sukarela</h4>
+    <p>Pemberian maklumat murid adalah <b>perlu</b> untuk tujuan pengurusan disiplin. Kegagalan memberi maklumat mungkin menghalang KAFA mengurus rekod murid dengan sempurna. E-mel pengguna adalah <b>sukarela</b>.</p>
+    <h4>8. Keselamatan</h4>
+    <p>Akses berasaskan peranan, kata laluan ter-hash, sesi tamat automatik, log audit, fail bukti disimpan peribadi dan hanya boleh dilihat melalui sistem oleh pengguna yang berhak.</p>
+    <h4>9. Penyimpanan</h4>
+    <p>Data disimpan selama diperlukan untuk tujuan di atas. Rekod kes yang telah selesai boleh <b>diarkibkan</b> ke fail berasingan yang hanya boleh diakses oleh Admin.</p>
+    <h4>10. Hak anda</h4>
+    <p>Anda berhak meminta akses kepada, pembetulan, atau (tertakluk kepada undang-undang) menarik balik persetujuan terhadap data peribadi anda atau anak/jagaan anda, dan mengemukakan aduan berkaitan pemprosesan data. Hubungi: ${contact(s)}.</p>
+    <h4>11. Pindaan notis</h4>
+    <p>Notis ini boleh dikemas kini dari semasa ke semasa. Versi terkini sentiasa tersedia dalam sistem.</p>`;
+  }
+
+  function privasiEN(s) {
+    const nama = esc((s && s.namaSekolah) || 'KAFA RAUDHATUL JANNAH');
+    return `
+    <h4>1. Introduction</h4>
+    <p>${nama} ("<b>KAFA</b>") uses ${esc(APP.nama)} to record and manage student discipline. This notice is issued under the
+    <b>Personal Data Protection Act 2010 (PDPA 2010)</b> (as amended in 2024) to explain how your personal data is processed.</p>
+    <h4>2. Personal data collected</h4>
+    <ul>
+      <li><b>Students:</b> name, NRIC number, gender, class, address, parent/guardian name and phone number, disciplinary case records (date, place, offence, description, action) and supporting evidence (images/documents).</li>
+      <li><b>System users (teachers/officers):</b> name, user ID, gender, position, email (if provided), password (stored as a hash) and activity logs.</li>
+    </ul>
+    <h4>3. Purposes</h4>
+    <p>To manage discipline and character records, guidance and counselling, communicate with parents/guardians, prepare internal reports, and maintain system security (audit logs).</p>
+    <h4>4. Disclosure</h4>
+    <p>Data is accessible only to authorised KAFA teachers/officers according to their role. It may be disclosed to religious/education authorities or law enforcement where required by law. Data is stored using <b>Google (Sheets, Drive, Apps Script)</b> services, which may be hosted outside Malaysia.</p>
+    <h4>5. Sensitive data</h4>
+    <p>Certain serious offence records may constitute sensitive personal data. Such data is processed only with the consent of the parent/guardian or as permitted by law, and access is restricted to the Discipline Unit and Admin.</p>
+    <h4>6. Students under 18</h4>
+    <p>Consent for processing student data is given by the parent/guardian.</p>
+    <h4>7. Obligatory or voluntary</h4>
+    <p>Providing student data is <b>necessary</b> for discipline management; failure to do so may prevent KAFA from properly managing the student's record. User email is <b>voluntary</b>.</p>
+    <h4>8. Security</h4>
+    <p>Role-based access, hashed passwords, automatic session expiry, audit logs, and private evidence files viewable only through the system by authorised users.</p>
+    <h4>9. Retention</h4>
+    <p>Data is kept for as long as necessary for the purposes above. Closed cases may be <b>archived</b> to a separate file accessible only by Admin.</p>
+    <h4>10. Your rights</h4>
+    <p>You may request access to, correction of, or (subject to law) withdraw consent regarding your or your child's personal data, and lodge complaints about data processing. Contact: ${contact(s)}.</p>
+    <h4>11. Changes</h4>
+    <p>This notice may be updated from time to time. The latest version is always available in the system.</p>`;
+  }
+
+  function terma() {
+    return `
+    <h4>1. Penerimaan</h4><p>Dengan mendaftar atau log masuk, anda bersetuju dengan terma ini dan Dasar Privasi.</p>
+    <h4>2. Akaun & kelayakan</h4>
+    <p>Sistem ini hanya untuk guru/pegawai KAFA yang dibenarkan. Pendaftaran sendiri tertakluk kepada <b>kelulusan Admin</b>. Peranan Admin hanya boleh diberikan oleh Admin sedia ada.</p>
+    <h4>3. Tanggungjawab pengguna</h4>
+    <ul>
+      <li>Jaga kerahsiaan kata laluan; jangan berkongsi akaun. Anda bertanggungjawab atas semua aktiviti di bawah akaun anda.</li>
+      <li>Masukkan maklumat yang <b>benar, tepat dan objektif</b>, ditulis dalam <b>HURUF BESAR</b>.</li>
+      <li>Gunakan data hanya untuk tujuan pengurusan disiplin dan kebajikan murid. Dilarang menyalin, menyebar atau mendedahkan data murid kepada pihak tidak berkenaan.</li>
+      <li>Dilarang cuba mengakses data atau fungsi di luar kebenaran peranan anda.</li>
+    </ul>
+    <h4>4. Pemantauan</h4><p>Aktiviti penting direkodkan dalam log audit untuk tujuan keselamatan dan akauntabiliti.</p>
+    <h4>5. Penggantungan akaun</h4><p>Admin berhak menggantung atau menamatkan akaun yang melanggar terma ini atau tidak lagi berkhidmat di KAFA.</p>
+    <h4>6. Penafian</h4><p>Sistem disediakan "seadanya". KAFA tidak menjamin sistem bebas gangguan atau ralat, namun akan berusaha menjaga keselamatan dan kesinambungan data.</p>
+    <h4>7. Undang-undang</h4><p>Terma ini tertakluk kepada undang-undang Malaysia.</p>
+    <h4>8. Pindaan</h4><p>Terma boleh dipinda dari semasa ke semasa; penggunaan berterusan bermaksud penerimaan versi terkini.</p>`;
+  }
+
+  function faq(s) {
+    const q = (t, a) => `<details class="faq-item"><summary>${t}</summary><div>${a}</div></details>`;
+    return [
+      q('Bagaimana saya mendaftar akaun?', 'Klik tab <b>Daftar Akaun</b> di halaman log masuk, isi semua maklumat dalam HURUF BESAR, dan hantar. Akaun akan aktif selepas diluluskan oleh Admin. Jika Admin menetapkan <b>Kod Pendaftaran</b>, dapatkan kod itu daripada Admin.'),
+      q('Mengapa saya tidak boleh log masuk selepas mendaftar?', 'Akaun baharu berstatus <b>MENUNGGU KELULUSAN</b> sehingga Admin meluluskannya. Anda akan menerima e-mel jika anda mengisi e-mel semasa mendaftar.'),
+      q('Mengapa semua tulisan menjadi HURUF BESAR?', 'Untuk keseragaman rekod rasmi, sistem menukar semua ruangan teks kepada huruf besar secara automatik. E-mel dan kata laluan tidak ditukar.'),
+      q('Saya terlupa kata laluan.', 'Hubungi Admin untuk menetapkan semula kata laluan sementara. Anda akan diminta menukarnya semasa log masuk.'),
+      q('Siapa boleh melihat kes yang saya laporkan?', 'Guru hanya melihat kes yang dilaporkan sendiri. Unit Disiplin dan Admin boleh melihat semua kes. Semua capaian bukti direkodkan dalam log audit.'),
+      q('Apakah fail bukti yang dibenarkan?', 'Gambar JPG, PNG, WEBP atau PDF, maksimum 4 MB.'),
+      q('Sistem menjadi lembab. Apa perlu dibuat?', 'Admin boleh menggunakan <b>Arkib &amp; Reset</b> di Dashboard untuk memindahkan kes yang telah selesai ke fail Google Sheet berasingan.'),
+      q('Bagaimana memasang sebagai aplikasi di telefon?', 'Android (Chrome): ketik butang <b>Pasang Aplikasi</b> atau menu ⋮ &gt; <i>Install app / Add to Home screen</i>. iPhone (Safari): ketik ikon Kongsi &gt; <i>Add to Home Screen</i>.'),
+      q('Siapa saya boleh hubungi untuk bantuan atau pertanyaan data peribadi?', contact(s) + '.')
+    ].join('');
+  }
+
+  function hakcipta() {
+    return `
+    <p>&copy; ${APP.tahun} <b>${esc(APP.nama)}</b>. Hak cipta terpelihara.</p>
+    <p>Sistem, reka bentuk dan kandungan dalam aplikasi ini adalah untuk kegunaan dalaman KAFA Raudhatul Jannah. Dilarang menyalin, mengedar atau mengubah suai tanpa kebenaran bertulis.</p>
+    <h4>Pengiktirafan perisian pihak ketiga</h4>
+    <ul>
+      <li><b>Google Apps Script, Sheets &amp; Drive</b> &ndash; Google LLC.</li>
+      <li><b>three.js</b> &ndash; lesen MIT (animasi 3D).</li>
+      <li><b>Chart.js</b> &ndash; lesen MIT (carta).</li>
+      <li><b>Font Awesome Free</b> &ndash; ikon CC BY 4.0, fon SIL OFL, kod MIT.</li>
+      <li><b>Plus Jakarta Sans &amp; Amiri</b> &ndash; Google Fonts, SIL Open Font License.</li>
+    </ul>`;
+  }
+
+  function versi() {
+    return `
+    <p><b>${esc(APP.nama)}</b> &ndash; Versi <b>${APP.versi}</b></p>
+    <h4>Sejarah versi</h4>
+    <ul>
+      <li><b>3.0.1</b> &ndash; Admin boleh memadam akaun pengguna; kod pendaftaran dijana automatik.</li>
+      <li><b>3.0.0</b> &ndash; Halaman hadapan baharu (3D), pendaftaran sendiri dengan kelulusan Admin, jantina, input HURUF BESAR, arkib &amp; reset, aplikasi telefon (PWA), format surat rasmi baharu, Dasar Privasi PDPA.</li>
+      <li><b>2.2.0</b> &ndash; Sokongan GitHub Pages.</li>
+      <li><b>2.1.0</b> &ndash; Edit/padam data induk, notifikasi e-mel.</li>
+      <li><b>2.0.0</b> &ndash; Pembaikan keselamatan besar (sesi server, kata laluan bergaram, anti-XSS).</li>
+    </ul>`;
+  }
+
+  const DOCS = {
+    privasi: { title: 'Dasar Privasi (PDPA 2010)', render: (s, lang) => (lang === 'EN' ? privasiEN(s) : privasiBM(s)), lang: true },
+    terma: { title: 'Terma & Syarat Penggunaan', render: terma },
+    faq: { title: 'Soalan Lazim (FAQ)', render: faq },
+    hakcipta: { title: 'Hak Cipta', render: hakcipta },
+    versi: { title: 'Versi Sistem', render: versi }
+  };
+
+  return { APP: APP, DOCS: DOCS };
+})();
+</script>
+<script>
+/**
+ * Animasi 3D e-Disiplin: perisai (pelindung maruah murid) dengan tanda semak, kad-kad kes yang
+ * mengorbit (BARU / DALAM TINDAKAN / SELESAI / SURAT / KAUNSELING / AUDIT), gelang aliran kerja dan zarah.
+ * Mod 'login' = skrin penuh; mod 'banner' = jalur kecil di dashboard.
+ * Jika WebGL / three.js tiada, kontena diberi kelas 'no-webgl' (latar CSS digunakan) dan tiada ralat berlaku.
+ */
+window.EDScene = (function () {
+  'use strict';
+  let active = null;
+
+  function webglOK() {
+    try {
+      const c = document.createElement('canvas');
+      return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')));
+    } catch (e) { return false; }
+  }
+
+  function cardTexture(THREE, title, sub, color) {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 256;
+    const x = c.getContext('2d');
+    const r = 28;
+    x.fillStyle = 'rgba(15,23,42,0.88)';
+    x.beginPath();
+    x.moveTo(r, 0); x.lineTo(512 - r, 0); x.quadraticCurveTo(512, 0, 512, r);
+    x.lineTo(512, 256 - r); x.quadraticCurveTo(512, 256, 512 - r, 256);
+    x.lineTo(r, 256); x.quadraticCurveTo(0, 256, 0, 256 - r);
+    x.lineTo(0, r); x.quadraticCurveTo(0, 0, r, 0); x.closePath(); x.fill();
+    x.lineWidth = 6; x.strokeStyle = color; x.stroke();
+    x.fillStyle = color; x.fillRect(28, 40, 18, 18);
+    x.fillStyle = '#e2e8f0'; x.font = '600 26px Arial, sans-serif'; x.fillText(sub, 58, 58);
+    x.fillStyle = '#ffffff'; x.font = '700 46px Arial, sans-serif'; x.fillText(title, 28, 140);
+    x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(28, 176, 456, 10); x.fillRect(28, 204, 300, 10);
+    const tex = new THREE.CanvasTexture(c);
+    return tex;
+  }
+
+  function buildShield(THREE) {
+    const g = new THREE.Group();
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 1.4);
+    shape.lineTo(1.0, 1.1);
+    shape.lineTo(1.0, 0.1);
+    shape.bezierCurveTo(1.0, -0.7, 0.5, -1.2, 0, -1.5);
+    shape.bezierCurveTo(-0.5, -1.2, -1.0, -0.7, -1.0, 0.1);
+    shape.lineTo(-1.0, 1.1);
+    shape.lineTo(0, 1.4);
+    const outer = new THREE.ExtrudeGeometry(shape, { depth: 0.35, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.08, bevelSegments: 4, curveSegments: 28 });
+    outer.center();
+    const body = new THREE.Mesh(outer, new THREE.MeshStandardMaterial({ color: 0x0f766e, metalness: 0.55, roughness: 0.28 }));
+    g.add(body);
+
+    const inner = new THREE.ExtrudeGeometry(shape, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.03, bevelSegments: 2, curveSegments: 28 });
+    inner.center();
+    const face = new THREE.Mesh(inner, new THREE.MeshStandardMaterial({ color: 0xf5c542, metalness: 0.8, roughness: 0.22 }));
+    face.scale.set(0.8, 0.8, 1);
+    face.position.z = 0.27;
+    g.add(face);
+
+    const tickMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.2, roughness: 0.3, emissive: 0x0b3d3a, emissiveIntensity: 0.4 });
+    const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.62, 0.14), tickMat);
+    b1.rotation.z = Math.PI / 4; b1.position.set(-0.27, -0.1, 0.42);
+    const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.1, 0.14), tickMat);
+    b2.rotation.z = -Math.PI / 4; b2.position.set(0.17, 0.08, 0.42);
+    g.add(b1); g.add(b2);
+    return g;
+  }
+
+  function start(container, opts) {
+    stop();
+    opts = opts || {};
+    const compact = opts.mode === 'banner';
+    if (!container) return;
+    if (typeof THREE === 'undefined' || !webglOK()) { container.classList.add('no-webgl'); return; }
+    container.classList.remove('no-webgl');
+
+    try {
+      const T = THREE;
+      const small = window.innerWidth < 700;
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const w0 = container.clientWidth || 800, h0 = container.clientHeight || 500;
+
+      const renderer = new T.WebGLRenderer({ alpha: true, antialias: !small });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.25 : 2));
+      renderer.setSize(w0, h0);
+      renderer.setClearColor(0x000000, 0);
+      container.appendChild(renderer.domElement);
+      renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+
+      const scene = new T.Scene();
+      const camera = new T.PerspectiveCamera(45, w0 / h0, 0.1, 100);
+      camera.position.set(0, 0.2, compact ? 7.2 : 8.5);
+
+      scene.add(new T.AmbientLight(0xffffff, 0.65));
+      const key = new T.DirectionalLight(0xffffff, 0.9); key.position.set(4, 6, 6); scene.add(key);
+      const p1 = new T.PointLight(0x2dd4bf, 1.2, 30); p1.position.set(-5, 2, 4); scene.add(p1);
+      const p2 = new T.PointLight(0xf5c542, 1.0, 30); p2.position.set(5, -2, 4); scene.add(p2);
+
+      const root = new T.Group();
+      scene.add(root);
+      const shield = buildShield(T);
+      root.add(shield);
+
+      // Gelang aliran kerja
+      const rings = [];
+      [2.3, 2.9].forEach((rad, i) => {
+        const ring = new T.Mesh(new T.TorusGeometry(rad, 0.018, 12, 120), new T.MeshBasicMaterial({ color: i ? 0xf5c542 : 0x2dd4bf, transparent: true, opacity: 0.55 }));
+        ring.rotation.x = Math.PI / 2.3 + i * 0.5; ring.rotation.y = i * 0.7;
+        root.add(ring); rings.push(ring);
+      });
+
+      // Kad kes mengorbit
+      const defs = [
+        ['RJ-2026-0001', 'KES BARU', '#ef4444'], ['DALAM TINDAKAN', 'STATUS KES', '#f59e0b'], ['SELESAI', 'STATUS KES', '#22c55e'],
+        ['SURAT AMARAN', 'DOKUMEN', '#38bdf8'], ['KAUNSELING', 'BIMBINGAN', '#a78bfa'], ['AUDIT LOG', 'KESELAMATAN', '#2dd4bf']
+      ].slice(0, compact ? 4 : 6);
+      const orbit = new T.Group();
+      root.add(orbit);
+      const cards = defs.map((d, i) => {
+        const mat = new T.MeshBasicMaterial({ map: cardTexture(T, d[0], d[1], d[2]), transparent: true, side: T.DoubleSide });
+        const m = new T.Mesh(new T.PlaneGeometry(1.9, 0.95), mat);
+        const a = (i / defs.length) * Math.PI * 2;
+        const rad = compact ? 3.4 : 3.7;
+        m.userData = { a: a, rad: rad, y: Math.sin(i * 1.7) * 0.9, bob: i * 0.8 };
+        m.position.set(Math.cos(a) * rad, m.userData.y, Math.sin(a) * rad);
+        orbit.add(m);
+        return m;
+      });
+
+      // Zarah
+      const N = small || compact ? 220 : 520;
+      const pos = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 22;
+        pos[i * 3 + 1] = (Math.random() - 0.5) * 12;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 14 - 2;
+      }
+      const geo = new T.BufferGeometry();
+      geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+      const dust = new T.Points(geo, new T.PointsMaterial({ color: 0xbafff2, size: 0.05, transparent: true, opacity: 0.75 }));
+      scene.add(dust);
+
+      // Kedudukan mengikut susun atur
+      function layout() {
+        const w = container.clientWidth || 800, h = container.clientHeight || 500;
+        const wide = w > 900 && !compact;
+        root.position.x = compact ? (w > 700 ? 2.2 : 0) : (wide ? -2.6 : 0);
+        root.position.y = compact ? 0 : (wide ? 0 : 1.6);
+        const s = compact ? 0.62 : (wide ? 1 : 0.62);
+        root.scale.set(s, s, s);
+      }
+      layout();
+
+      let mx = 0, my = 0, raf = 0, running = true;
+      const onMove = e => {
+        const r = container.getBoundingClientRect();
+        mx = ((e.clientX - r.left) / Math.max(r.width, 1) - 0.5) * 2;
+        my = ((e.clientY - r.top) / Math.max(r.height, 1) - 0.5) * 2;
+      };
+      window.addEventListener('pointermove', onMove, { passive: true });
+
+      function onResize() {
+        const w = container.clientWidth || 800, h = container.clientHeight || 500;
+        renderer.setSize(w, h);
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+        layout();
+      }
+      window.addEventListener('resize', onResize);
+
+      const clock = new T.Clock();
+      function frame() {
+        if (!running) return;
+        raf = requestAnimationFrame(frame);
+        const t = clock.getElapsedTime();
+        shield.rotation.y = Math.sin(t * 0.55) * 0.6 + mx * 0.35;
+        shield.rotation.x = Math.sin(t * 0.4) * 0.12 + my * 0.18;
+        shield.position.y = Math.sin(t * 1.1) * 0.12;
+        rings[0].rotation.z = t * 0.35; rings[1].rotation.z = -t * 0.28;
+        orbit.rotation.y = t * 0.22;
+        cards.forEach(c => {
+          c.position.y = c.userData.y + Math.sin(t * 1.2 + c.userData.bob) * 0.12;
+          c.lookAt(camera.position);
+        });
+        dust.rotation.y = t * 0.02;
+        camera.position.x += (mx * 0.6 - camera.position.x) * 0.04;
+        camera.lookAt(0, 0, 0);
+        renderer.render(scene, camera);
+      }
+      if (reduce) { renderer.render(scene, camera); } else { frame(); }
+
+      active = {
+        container: container,
+        dispose: function () {
+          running = false;
+          cancelAnimationFrame(raf);
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('resize', onResize);
+          scene.traverse(o => {
+            if (o.geometry) o.geometry.dispose();
+            if (o.material) {
+              if (o.material.map) o.material.map.dispose();
+              o.material.dispose();
+            }
+          });
+          renderer.dispose();
+          if (renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement);
+        }
+      };
+    } catch (e) {
+      console.warn('Animasi 3D tidak dapat dimulakan:', e);
+      container.classList.add('no-webgl');
+      active = null;
+    }
+  }
+
+  function stop() {
+    if (active) { try { active.dispose(); } catch (e) { /* abaikan */ } active = null; }
+  }
+
+  return { start: start, stop: stop };
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+
+  // ==================== STATE & UTILITI ====================
+  const state = {
+    token: null, user: null, tab: 'dashboard', charts: [], proofUrl: null, forcePw: false, edit: null, pub: {},
+    data: { cases: [], actions: [], students: [], classes: [], categories: [], users: [], audit: [], settings: {} }
+  };
+  const TAB_TITLES = {};
+  const JENIS_TINDAKAN = [
+    'Pengesahan Kes & Siasatan', 'Amaran Lisan & Kaunseling', 'Surat Amaran Pertama', 'Surat Amaran Kedua',
+    'Panggilan Ibu Bapa / Penjaga', 'Tindakan Rotan / Gantung Sekolah', 'Kes Selesai & Ditutup'
+  ];
+  const MAX_FILE = 4 * 1024 * 1024;
+  const VERSION = (window.EDLegal && window.EDLegal.APP.versi) || '3.0.1';
+
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, ch => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const pad = n => String(n).padStart(2, '0');
+  const localDate = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const store = {
+    get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* abaikan */ } },
+    del(k) { try { sessionStorage.removeItem(k); } catch (e) { /* abaikan */ } }
+  };
+  const statusClass = s => s === 'Baharu' ? 'baharu' : s === 'Selesai' ? 'selesai' : 'tindakan';
+  const tahapClass = t => ({ Ringan: 'ringan', Sederhana: 'sederhana', Berat: 'berat' }[t] || 'ringan');
+  const canManage = () => state.user && (state.user.role === 'Admin' || state.user.role === 'Unit Disiplin');
+  const findCase = ref => state.data.cases.find(c => c.noRujukan === ref);
+
+  function toast(msg, type, ms) {
+    const el = document.createElement('div');
+    el.className = 'toast ' + (type || '');
+    el.textContent = msg;
+    $('toastBox').appendChild(el);
+    setTimeout(() => el.remove(), ms || 5500);
+  }
+
+  async function busy(btn, html, fn) {
+    const old = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ' + html;
+    try { return await fn(); } finally { btn.disabled = false; btn.innerHTML = old; }
+  }
+
+  // Mod 1: dihoskan di Apps Script (google.script.run). Mod 2: dihoskan di GitHub Pages (fetch ke Web App).
+  const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+  const API_URL = (typeof window !== 'undefined' && window.EDISIPLIN_API_URL) || '';
+
+  function handleApiResponse(res, resolve) {
+    if (!res) return resolve({ ok: false, msg: 'Tiada respons daripada pelayan.' });
+    if (res.code === 'SESSION') { forceLogout(res.msg); return resolve({ ok: false, silent: true, msg: res.msg }); }
+    resolve(res);
+  }
+
+  function api(action, payload) {
+    return new Promise(resolve => {
+      if (HAS_GAS) {
+        google.script.run
+          .withSuccessHandler(res => handleApiResponse(res, resolve))
+          .withFailureHandler(err => resolve({ ok: false, msg: 'Ralat sambungan: ' + (err && err.message ? err.message : err) }))
+          .apiCall(action, payload || {}, state.token);
+        return;
+      }
+      if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL)) {
+        return resolve({ ok: false, msg: 'URL Web App belum ditetapkan dalam config.js.' });
+      }
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // elak preflight CORS
+        body: JSON.stringify({ action: action, payload: payload || {}, token: state.token }),
+        redirect: 'follow'
+      })
+        .then(r => r.json())
+        .then(res => handleApiResponse(res, resolve))
+        .catch(err => resolve({ ok: false, msg: 'Ralat sambungan: ' + (err && err.message ? err.message : err) }));
+    });
+  }
+
+  // ==================== SESI ====================
+  function showLoginError(msg) {
+    const el = $('loginError');
+    el.textContent = msg || '';
+    el.style.display = msg ? 'block' : 'none';
+  }
+  function showSrError(msg) {
+    const el = $('srError');
+    el.textContent = msg || '';
+    el.style.display = msg ? 'block' : 'none';
+  }
+
+  function startLoginScene() { if (window.EDScene) window.EDScene.start($('heroScene'), { mode: 'login' }); }
+
+  function applyLogo() {
+    const src = window.EDISIPLIN_LOGO || '';
+    const okSrc = /^data:image\/(png|jpe?g|webp|svg\+xml);base64,[A-Za-z0-9+\/=]+$/.test(src);
+    [['loginLogoImg', 'loginLogoIcon'], ['sideLogoImg', 'sideLogoIcon']].forEach(pair => {
+      const img = $(pair[0]), icon = $(pair[1]);
+      if (okSrc) { img.src = src; img.hidden = false; icon.hidden = true; } else { img.hidden = true; icon.hidden = false; }
+    });
+  }
+
+  function forceLogout(msg) {
+    state.token = null; state.user = null; state.forcePw = false;
+    store.del('edisiplin_token');
+    if (window.EDScene) window.EDScene.stop();
+    closeAllModals();
+    $('appShell').style.display = 'none';
+    $('loginScreen').style.display = 'flex';
+    $('loginPass').value = '';
+    switchAuthTab('login');
+    showLoginError(msg || '');
+    startLoginScene();
+  }
+
+  async function doLogout() {
+    if (state.token) await api('logout');
+    forceLogout('');
+  }
+
+  function switchAuthTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    $('paneLogin').hidden = tab !== 'login';
+    $('paneRegister').hidden = tab !== 'register';
+    showLoginError(''); showSrError('');
+  }
+
+  async function loadPublicInfo() {
+    const res = await api('publicInfo');
+    if (!res.ok) return;
+    state.pub = res;
+    $('srKodWrap').hidden = !res.kodDiperlukan;
+    $('srKod').required = !!res.kodDiperlukan;
+    const closed = !res.pendaftaranTerbuka;
+    $('srClosed').hidden = !closed;
+    $('srForm').querySelectorAll('input,select,button').forEach(el => { el.disabled = closed; });
+  }
+
+  async function handleLogin() {
+    showLoginError('');
+    const btn = $('btnLogin');
+    const res = await busy(btn, 'Mengesahkan...', () => api('login', {
+      username: $('loginUser').value.trim(), password: $('loginPass').value
+    }));
+    if (!res.ok) return showLoginError(res.msg);
+    $('loginPass').value = '';
+    state.token = res.token;
+    state.user = res.user;
+    store.set('edisiplin_token', res.token);
+    initApp(res.mustChange, res.data);
+  }
+
+  async function handleSelfRegister() {
+    showSrError('');
+    $('srOk').hidden = true;
+    if ($('srPass').value !== $('srPass2').value) return showSrError('KATA LALUAN DAN PENGESAHAN TIDAK SEPADAN.');
+    if (!$('srJantina').value) return showSrError('SILA PILIH JANTINA.');
+    const res = await busy($('btnSelfReg'), 'Menghantar...', () => api('register', {
+      nama: $('srNama').value, jantina: $('srJantina').value, role: $('srRole').value, jawatan: $('srJawatan').value,
+      username: $('srUser').value, email: $('srEmail').value, password: $('srPass').value, kod: $('srKod').value,
+      setuju: $('srAgree').checked, website: $('srWebsite').value
+    }));
+    if (!res.ok) return showSrError(res.msg);
+    $('srForm').reset();
+    $('srOk').textContent = res.msg;
+    $('srOk').hidden = false;
+  }
+
+  async function restoreSession() {
+    const t = store.get('edisiplin_token');
+    if (!t) return false;
+    state.token = t;
+    const res = await api('me');
+    if (!res.ok) { state.token = null; store.del('edisiplin_token'); return false; }
+    state.user = res.user;
+    initApp(res.mustChange, res.data);
+    return true;
+  }
+
+  function initApp(mustChange, data) {
+    if (window.EDScene) window.EDScene.stop();
+    $('loginScreen').style.display = 'none';
+    $('appShell').style.display = 'flex';
+    $('userDisplayName').textContent = state.user.nama;
+    $('userDisplayRole').textContent = state.user.role + ' • ' + state.user.jawatan;
+    state.tab = 'dashboard';
+    buildSidebar();
+    $('pageTitle').textContent = TAB_TITLES.dashboard;
+    refreshData(data);
+    if (mustChange) openPassword(true);
+  }
+
+  // ==================== PENGESAN PERANAN & MENU ====================
+  const MENUS = [
+    { id: 'dashboard', label: 'Dashboard Utama', icon: 'fa-chart-pie', roles: ['Admin', 'Unit Disiplin', 'Guru'] },
+    { id: 'register', label: 'Daftar Kes Baharu', icon: 'fa-file-circle-plus', roles: ['Admin', 'Unit Disiplin', 'Guru'] },
+    { id: 'cases', label: 'Senarai & Tindakan Kes', icon: 'fa-folder-open', roles: ['Admin', 'Unit Disiplin', 'Guru'] },
+    { id: 'letters', label: 'Surat Automatik', icon: 'fa-envelope-open-text', roles: ['Admin', 'Unit Disiplin'] },
+    { id: 'reports', label: 'Laporan & Statistik', icon: 'fa-chart-column', roles: ['Admin', 'Unit Disiplin'] },
+    { id: 'master', label: 'Data Induk (Murid/Kelas/Kategori)', icon: 'fa-database', roles: ['Admin'] },
+    { id: 'settings', label: 'Tetapan Sistem & Pengguna', icon: 'fa-gears', roles: ['Admin'] },
+    { id: 'audit', label: 'Audit Log Aktiviti', icon: 'fa-clock-rotate-left', roles: ['Admin'] }
+  ];
+  MENUS.forEach(m => { TAB_TITLES[m.id] = m.label; });
+
+  function buildSidebar() {
+    $('navMenu').innerHTML = MENUS.filter(m => m.roles.includes(state.user.role)).map(m =>
+      `<div class="nav-item ${state.tab === m.id ? 'active' : ''}" data-act="nav" data-tab="${m.id}">
+        <i class="fa-solid ${m.icon}" style="width:20px;"></i> ${esc(m.label)}</div>`).join('');
+  }
+
+  function switchTab(id) {
+    state.tab = id;
+    $('pageTitle').textContent = TAB_TITLES[id];
+    buildSidebar();
+    $('sidebar').classList.remove('open');
+    renderPage();
+  }
+
+  async function refreshData(preloaded) {
+    $('pageContainer').innerHTML = '<div class="card"><i class="fa-solid fa-spinner fa-spin"></i> Memuatkan data sistem...</div>';
+    const res = preloaded || await api('loadAllData');
+    if (!res.ok) { if (!res.silent) toast(res.msg, 'error'); return; }
+    state.data = res;
+    $('sideSchoolYear').textContent = 'Sesi Akademik ' + (res.settings.tahunAkademik || '');
+    renderPage();
+  }
+
+  function renderPage() {
+    if (window.EDScene) window.EDScene.stop();
+    state.charts.forEach(c => c.destroy());
+    state.charts = [];
+    const map = {
+      dashboard: renderDashboard, register: renderRegisterCase, cases: renderCaseList, letters: renderLetters,
+      reports: renderReports, master: renderMaster, settings: renderSettings, audit: renderAuditLog
+    };
+    (map[state.tab] || renderDashboard)();
+  }
+
+  // ==================== 1. DASHBOARD ====================
+  function safeUrl(u) { return /^https:\/\/(docs|drive)\.google\.com\//.test(String(u)) ? String(u) : ''; }
+
+  function renderDashboard() {
+    const cs = state.data.cases;
+    const n = s => cs.filter(c => c.status === s).length;
+    const rows = cs.slice(0, 6).map(c => `
+      <tr>
+        <td><strong>${esc(c.noRujukan)}</strong></td>
+        <td>${esc(c.tarikh)}</td>
+        <td>${esc(c.namaMurid)}<br><small class="muted">${esc(c.kelas)}</small></td>
+        <td>${esc(c.kategori)}</td>
+        <td><span class="badge badge-${statusClass(c.status)}">${esc(c.status)}</span></td>
+      </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;">Tiada rekod kes direkodkan.</td></tr>';
+
+    const stat = (label, val, color, bg, icon) => `
+      <div class="stat-card">
+        <div><div class="muted" style="font-size:13px;">${label}</div><div style="font-size:28px; font-weight:700; color:${color};">${val}</div></div>
+        <div class="stat-icon" style="background:${bg}; color:${color};"><i class="fa-solid ${icon}"></i></div>
+      </div>`;
+
+    const today = new Date().toLocaleDateString('ms-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const hero = `
+      <div class="dash-hero">
+        <div id="dashScene" class="scene-box" aria-hidden="true"></div>
+        <div class="dash-hero-copy">
+          <small>${esc(today)}</small>
+          <h2>Assalamualaikum, ${esc(state.user.nama)}</h2>
+          <p>${esc(state.user.role)} • ${esc(state.data.settings.namaSekolah || 'KAFA RAUDHATUL JANNAH')}<br>Sistem e-Disiplin membantu anda merekod, menindak dan menjejak kes disiplin murid dengan kemas dan selamat.</p>
+        </div>
+      </div>`;
+
+    let admin = '';
+    if (state.user.role === 'Admin') {
+      const pending = state.data.users.filter(u => u.status === 'Menunggu');
+      const pendHtml = pending.length ? `
+        <div class="card">
+          <div class="card-title"><span><i class="fa-solid fa-user-clock"></i> Pendaftaran Menunggu Kelulusan (${pending.length})</span></div>
+          <div class="table-wrap"><table><thead><tr><th>Nama</th><th>ID</th><th>Peranan Dipohon</th><th>Jawatan</th><th>Jantina</th><th>Tindakan</th></tr></thead><tbody>
+          ${pending.map(u => `<tr><td><strong>${esc(u.nama)}</strong></td><td>${esc(u.username)}</td><td>${esc(u.role)}</td><td>${esc(u.jawatan)}</td><td>${esc(u.jantina)}</td>
+            <td style="white-space:nowrap;"><button class="btn btn-success btn-sm" data-act="toggle-user" data-id="${esc(u.id)}" data-status="Aktif"><i class="fa-solid fa-check"></i> Luluskan</button>
+            <button class="btn btn-danger btn-sm" data-act="toggle-user" data-id="${esc(u.id)}" data-status="Ditolak"><i class="fa-solid fa-xmark"></i> Tolak</button></td></tr>`).join('')}
+          </tbody></table></div>
+        </div>` : '';
+
+      const st = state.data.stats || { kes: 0, tindakan: 0, audit: 0, murid: 0, cells: 0, level: 'BAIK', peratus: 0 };
+      const load = Math.min(100, Math.round(Math.max(st.kes / 5000, st.audit / 10000, st.cells / 2000000) * 100));
+      const cls = st.level === 'BERAT' ? 'bad' : st.level === 'SEDERHANA' ? 'warn' : '';
+      const advice = st.level === 'BERAT' ? 'Sistem berisiko lembab. Sila jalankan Arkib & Reset sekarang.'
+        : st.level === 'SEDERHANA' ? 'Data mula membesar. Disyorkan arkib kes yang telah selesai.' : 'Prestasi data baik.';
+      const arcs = (state.data.archives || []).map(a => {
+        const u = safeUrl(a.url);
+        return `<tr><td>${esc(a.tarikh)}</td><td>${esc(a.jenis)}</td><td>${esc(a.bilKes)} kes / ${esc(a.bilTindakan)} tindakan${Number(a.bilAudit) ? ' / ' + esc(a.bilAudit) + ' audit' : ''}</td><td>${esc(a.oleh)}</td>
+          <td>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Buka fail <i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : '-'}</td></tr>`;
+      }).join('');
+      admin = pendHtml + `
+        <div class="card">
+          <div class="card-title"><span><i class="fa-solid fa-gauge-high"></i> Kesihatan Data &amp; Arkib</span>
+            <button class="btn btn-warning btn-sm" data-act="open-archive"><i class="fa-solid fa-box-archive"></i> Arkib &amp; Reset</button></div>
+          <div class="mini-stats">
+            <div><b>${esc(st.kes)}</b>Kes aktif</div><div><b>${esc(st.tindakan)}</b>Tindakan</div>
+            <div><b>${esc(st.audit)}</b>Log audit</div><div><b>${esc(st.murid)}</b>Murid</div>
+            <div><b>${esc(st.level)}</b>Tahap beban</div>
+          </div>
+          <div class="meter ${cls}"><i style="width:${load}%"></i></div>
+          <div class="muted small">${esc(advice)} (Anggaran guna ruang Sheet: ${esc(st.peratus)}% daripada had Google.)</div>
+          ${arcs ? `<div class="table-wrap" style="margin-top:12px;"><table><thead><tr><th>Tarikh</th><th>Jenis</th><th>Rekod</th><th>Oleh</th><th>Fail</th></tr></thead><tbody>${arcs}</tbody></table></div>` : ''}
+        </div>`;
+    }
+
+    $('pageContainer').innerHTML = hero + `
+      <div class="stats-grid">
+        ${stat(state.user.role === 'Guru' ? 'Kes Dilaporkan Oleh Anda' : 'Jumlah Keseluruhan Kes', cs.length, '#0f766e', '#ccfbf1', 'fa-folder')}
+        ${stat('Kes Baharu', n('Baharu'), '#dc2626', '#fee2e2', 'fa-bell')}
+        ${stat('Kes Dalam Tindakan', n('Dalam Tindakan'), '#d97706', '#fef3c7', 'fa-hourglass-half')}
+        ${stat('Kes Selesai', n('Selesai'), '#16a34a', '#dcfce7', 'fa-circle-check')}
+      </div>
+      ${admin}
+      <div class="card">
+        <div class="card-title">
+          <span>Rekod Kes Disiplin Terkini</span>
+          <button class="btn btn-primary btn-sm" data-act="nav" data-tab="register"><i class="fa-solid fa-plus"></i> Daftar Kes</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>No. Rujukan</th><th>Tarikh</th><th>Murid & Kelas</th><th>Kategori Kesalahan</th><th>Status</th></tr></thead>
+          <tbody>${rows}</tbody></table></div>
+      </div>`;
+    if (window.EDScene) window.EDScene.start($('dashScene'), { mode: 'banner' });
+  }
+
+  // ==================== 2. DAFTAR KES ====================
+  function renderRegisterCase() {
+    const d = state.data;
+    const classOpts = d.classes.map(c => `<option value="${esc(c.namaKelas)}">${esc(c.namaKelas)}</option>`).join('');
+    const catOpts = d.categories.map(c =>
+      `<option value="${esc(c.id)}" data-tahap="${esc(c.tahap)}">[${esc(c.kod)}] ${esc(c.namaKesalahan)} (${esc(c.tahap)})</option>`).join('');
+
+    $('pageContainer').innerHTML = `
+      <div class="card">
+        <div class="card-title">Borang Pendaftaran Kes Disiplin Murid</div>
+        <div class="caps-note"><i class="fa-solid fa-triangle-exclamation"></i><div><b>PERINGATAN:</b> SILA TULIS SEMUA MAKLUMAT DALAM <u>HURUF BESAR</u>.</div></div>
+        <form data-form="newCase">
+          <div class="form-grid">
+            <div class="form-group"><label for="regKelas">Pilih Kelas Murid</label>
+              <select id="regKelas" required><option value="">-- Pilih Kelas --</option>${classOpts}</select></div>
+            <div class="form-group"><label for="regMurid">Nama Murid Terlibat</label>
+              <select id="regMurid" required><option value="">-- Pilih Kelas Dahulu --</option></select></div>
+            <div class="form-group"><label for="regTarikh">Tarikh Kejadian</label>
+              <input type="date" id="regTarikh" value="${localDate(new Date())}" max="${localDate(new Date())}" required></div>
+            <div class="form-group"><label for="regMasa">Masa Kejadian</label>
+              <input type="time" id="regMasa" value="08:00" required></div>
+            <div class="form-group"><label for="regTempat">Tempat Kejadian</label>
+              <input type="text" id="regTempat" maxlength="120" placeholder="Contoh: Kantin Sekolah / Blok B" required></div>
+            <div class="form-group"><label for="regKategori">Kategori Kesalahan</label>
+              <select id="regKategori" required><option value="">-- Pilih Kategori --</option>${catOpts}</select></div>
+          </div>
+          <div class="form-group"><label>Tahap Kesalahan</label>
+            <input type="text" id="regTahap" readonly style="background:#f8fafc; font-weight:600;" placeholder="Automatik berdasarkan kategori"></div>
+          <div class="form-group"><label for="regHuraian">Huraian / Kronologi Kejadian</label>
+            <textarea id="regHuraian" rows="4" maxlength="2000" placeholder="Nyatakan secara terperinci bagaimana kejadian berlaku..." required></textarea></div>
+          <div class="form-group"><label for="regBukti">Gambar / Bukti Sokongan (Pilihan - JPG, PNG, WEBP, PDF; maks 4 MB)</label>
+            <input type="file" id="regBukti" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
+          <button type="submit" class="btn btn-primary" id="btnSubmitCase"><i class="fa-solid fa-paper-plane"></i> Hantar Laporan Kes</button>
+        </form>
+      </div>`;
+  }
+
+  function filterStudentsByClass() {
+    const kelas = $('regKelas').value;
+    const list = state.data.students.filter(s => s.kelas === kelas);
+    $('regMurid').innerHTML = list.length
+      ? list.map(s => `<option value="${esc(s.id)}">${esc(s.nama)}</option>`).join('')
+      : '<option value="">Tiada murid didaftarkan dalam kelas ini</option>';
+  }
+
+  function updateTahap() {
+    const sel = $('regKategori');
+    const opt = sel.options[sel.selectedIndex];
+    $('regTahap').value = opt ? (opt.getAttribute('data-tahap') || '') : '';
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(new Error('Gagal membaca fail.'));
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function submitNewCase() {
+    const btn = $('btnSubmitCase');
+    const fileInput = $('regBukti');
+    const file = fileInput.files[0];
+    if (file && file.size > MAX_FILE) return toast('Saiz fail melebihi 4 MB.', 'error');
+
+    await busy(btn, 'Menyimpan Kes...', async () => {
+      const payload = {
+        idMurid: $('regMurid').value, idKategori: $('regKategori').value,
+        tarikh: $('regTarikh').value, masa: $('regMasa').value, tempat: $('regTempat').value.trim(),
+        huraian: $('regHuraian').value.trim(), fileData: null, fileName: null
+      };
+      if (file) {
+        try { payload.fileData = await readFileAsDataUrl(file); payload.fileName = file.name; }
+        catch (e) { return toast(e.message, 'error'); }
+      }
+      const res = await api('createCase', payload);
+      if (!res.ok) return res.silent || toast(res.msg, 'error');
+      toast(res.msg, 'success');
+      state.tab = 'cases';
+      $('pageTitle').textContent = TAB_TITLES.cases;
+      buildSidebar();
+      refreshData();
+    });
+  }
+
+  // ==================== 3. SENARAI KES ====================
+  function renderCaseList() {
+    $('pageContainer').innerHTML = `
+      <div class="card">
+        <div class="card-title">
+          <span>Senarai Rekod Kes Disiplin</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="searchCase" placeholder="Cari No. Rujukan / Nama / Kelas..." style="width:230px;">
+            <select id="filterStatus" style="width:160px;">
+              <option value="">Semua Status</option><option>Baharu</option><option>Dalam Tindakan</option><option>Selesai</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>No. Rujukan</th><th>Tarikh & Masa</th><th>Murid & Kelas</th><th>Kesalahan & Tahap</th><th>Pelapor</th><th>Status</th><th>Tindakan</th></tr></thead>
+          <tbody id="caseTableBody"></tbody></table></div>
+        <div class="muted small" id="caseCount" style="margin-top:10px;"></div>
+      </div>`;
+    filterCaseTable();
+  }
+
+  function filterCaseTable() {
+    const q = ($('searchCase').value || '').toLowerCase();
+    const st = $('filterStatus').value;
+    const all = state.data.cases.filter(c =>
+      (!q || [c.noRujukan, c.namaMurid, c.kelas].some(v => String(v).toLowerCase().includes(q))) && (!st || c.status === st));
+    const shown = all.slice(0, 200);
+    $('caseTableBody').innerHTML = shown.map(c => `
+      <tr>
+        <td><strong>${esc(c.noRujukan)}</strong></td>
+        <td>${esc(c.tarikh)}<br><small class="muted">${esc(c.masa)} • ${esc(c.tempat)}</small></td>
+        <td><strong>${esc(c.namaMurid)}</strong><br><small class="muted">${esc(c.kelas)}</small></td>
+        <td>${esc(c.kategori)}<br><span class="badge badge-${tahapClass(c.tahap)}">${esc(c.tahap)}</span></td>
+        <td>${esc(c.pelaporNama)}</td>
+        <td><span class="badge badge-${statusClass(c.status)}">${esc(c.status)}</span></td>
+        <td><button class="btn ${canManage() ? 'btn-primary' : 'btn-outline'} btn-sm" data-act="open-case" data-ref="${esc(c.noRujukan)}">
+          <i class="fa-solid ${canManage() ? 'fa-gavel' : 'fa-eye'}"></i> ${canManage() ? 'Urus' : 'Butiran'}</button></td>
+      </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;">Tiada rekod ditemui.</td></tr>';
+    $('caseCount').textContent = `Memaparkan ${shown.length} daripada ${all.length} kes.`;
+  }
+
+  function openCase(ref) {
+    const kes = findCase(ref);
+    if (!kes) return;
+    $('actNoRujukan').value = kes.noRujukan;
+    $('modalCaseSummary').textContent =
+      `No. Rujukan: ${kes.noRujukan}\nMurid: ${kes.namaMurid} (${kes.kelas})\nTarikh/Masa: ${kes.tarikh} ${kes.masa} • ${kes.tempat}\n` +
+      `Kesalahan: ${kes.kategori} (${kes.tahap})\nStatus: ${kes.status}\nDilaporkan oleh: ${kes.pelaporNama}\nHuraian: ${kes.huraian}`;
+    $('modalProofBtn').innerHTML = kes.buktiUrl
+      ? `<button class="btn btn-outline btn-sm" data-act="view-proof" data-ref="${esc(kes.noRujukan)}"><i class="fa-solid fa-image"></i> Lihat Bukti</button>` : '';
+
+    $('actionFormWrap').hidden = !canManage();
+    $('actJenis').innerHTML = JENIS_TINDAKAN.map(j => `<option>${esc(j)}</option>`).join('');
+    $('actCatatan').value = '';
+
+    const hist = state.data.actions.filter(a => a.noRujukan === ref);
+    $('modalActionHistory').innerHTML = hist.length
+      ? hist.map(h => `<div class="history-item"><strong>${esc(h.jenisTindakan)}</strong> (${esc(h.statusBaharu)}) —
+          <small>${esc(h.tarikhTindakan)} oleh ${esc(h.pegawaiNama)}</small><br>${esc(h.catatanSusulan)}</div>`).join('')
+      : '<p class="muted" style="font-size:13px;">Belum ada tindakan direkodkan.</p>';
+    $('caseModal').style.display = 'flex';
+  }
+
+  async function submitAction() {
+    await busy($('btnAction'), 'Menyimpan...', async () => {
+      const res = await api('addAction', {
+        noRujukan: $('actNoRujukan').value, jenisTindakan: $('actJenis').value,
+        statusBaharu: $('actStatus').value, catatanSusulan: $('actCatatan').value.trim()
+      });
+      if (!res.ok) return res.silent || toast(res.msg, 'error');
+      toast(res.msg, 'success');
+      closeModal('caseModal');
+      refreshData();
+    });
+  }
+
+  async function viewProof(ref, btn) {
+    const run = async () => {
+      const res = await api('getProof', { noRujukan: ref });
+      if (!res.ok) return res.silent || toast(res.msg, 'error');
+      const bin = atob(res.data);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      if (state.proofUrl) URL.revokeObjectURL(state.proofUrl);
+      state.proofUrl = URL.createObjectURL(new Blob([arr], { type: res.mime }));
+      $('proofBody').innerHTML = res.mime.indexOf('image/') === 0
+        ? `<img src="${state.proofUrl}" alt="Bukti kes" style="max-width:100%; border-radius:8px;">`
+        : `<a class="btn btn-primary" href="${state.proofUrl}" download="${esc(res.name)}"><i class="fa-solid fa-download"></i> Muat turun ${esc(res.name)}</a>`;
+      $('proofModal').style.display = 'flex';
+    };
+    return btn ? busy(btn, 'Memuatkan...', run) : run();
+  }
+
+  function closeModal(id) {
+    if (id === 'pwModal' && state.forcePw) return;
+    $(id).style.display = 'none';
+    if (id === 'proofModal' && state.proofUrl) { URL.revokeObjectURL(state.proofUrl); state.proofUrl = null; $('proofBody').innerHTML = ''; }
+  }
+  function closeAllModals() { ['caseModal', 'proofModal', 'editModal', 'profileModal', 'archiveModal', 'legalModal'].forEach(closeModal); $('pwModal').style.display = 'none'; }
+
+  // ==================== 4. SURAT AUTOMATIK ====================
+  function renderLetters() {
+    const opts = state.data.cases.map(c => `<option value="${esc(c.noRujukan)}">${esc(c.noRujukan)} - ${esc(c.namaMurid)} (${esc(c.kategori)})</option>`).join('');
+    $('pageContainer').innerHTML = `
+      <div class="card">
+        <div class="card-title">Penjana Surat Rasmi Disiplin Automatik</div>
+        <div class="form-grid">
+          <div class="form-group"><label for="letterCase">Pilih Rekod Kes</label><select id="letterCase">${opts}</select></div>
+          <div class="form-group"><label for="letterType">Jenis Surat Rasmi</label>
+            <select id="letterType">
+              <option value="AMARAN">Surat Amaran Disiplin</option>
+              <option value="MAKLUMAN">Surat Makluman Kepada Penjaga</option>
+              <option value="PANGGILAN">Surat Panggilan Ibu Bapa / Penjaga</option>
+            </select></div>
+          <div class="form-group"><label for="letterAppt">Tarikh & Masa Temujanji (Surat Panggilan)</label>
+            <input type="datetime-local" id="letterAppt"></div>
+        </div>
+        <button class="btn btn-primary" data-act="print-letter"><i class="fa-solid fa-print"></i> Jana & Cetak Surat (PDF)</button>
+      </div>`;
+  }
+
+  function printHtml(html) {
+    $('printArea').innerHTML = html;
+    window.print();
+  }
+
+  function fmtTarikh(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso));
+    return m ? m[3] + '/' + m[2] + '/' + m[1] : String(iso || '');
+  }
+
+  function printLetter() {
+    const kes = findCase($('letterCase').value);
+    if (!kes) return toast('Sila pilih kes terlebih dahulu.', 'error');
+    const type = $('letterType').value;
+    const apptRaw = $('letterAppt').value;
+    if (type === 'PANGGILAN' && !apptRaw) return toast('Sila tetapkan tarikh & masa temujanji.', 'error');
+    const appt = apptRaw ? new Date(apptRaw).toLocaleString('ms-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+
+    const s = state.data.settings;
+    const murid = state.data.students.find(x => x.id === kes.idMurid) || {};
+    const penjaga = murid.namaPenjaga || 'IBU BAPA / PENJAGA';
+    const logoSrc = /^data:image\/(png|jpe?g|webp|svg\+xml);base64,/.test(window.EDISIPLIN_LOGO || '') ? window.EDISIPLIN_LOGO : '';
+    const tarikhSurat = new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' });
+    const anak = murid.jantina === 'LELAKI' ? 'anak lelaki' : murid.jantina === 'PEREMPUAN' ? 'anak perempuan' : 'anak';
+    const nm = `<b>${esc(kes.namaMurid)}</b>`;
+    const P = (n, html) => `<div class="para${n > 1 ? ' inden' : ''}"><div>${html}</div></div>`;
+    const kesTable = `<table class="kes">
+      <tr><td>No. Rujukan Kes</td><td>:</td><td><b>${esc(kes.noRujukan)}</b></td></tr>
+      <tr><td>Tarikh &amp; Masa</td><td>:</td><td>${esc(fmtTarikh(kes.tarikh))} (${esc(kes.masa)})</td></tr>
+      <tr><td>Tempat</td><td>:</td><td>${esc(kes.tempat)}</td></tr>
+      <tr><td>Kesalahan</td><td>:</td><td>${esc(kes.kategori)} (TAHAP: ${esc(String(kes.tahap).toUpperCase())})</td></tr>
+      <tr><td>Keterangan</td><td>:</td><td>${esc(kes.huraian)}</td></tr></table>`;
+    const murid2 = `${nm}${murid.noKp ? ' (No. K/P: ' + esc(murid.noKp) + ')' : ''} dari kelas <b>${esc(kes.kelas)}</b>`;
+
+    let tajuk, isi;
+    if (type === 'AMARAN') {
+      tajuk = `AMARAN KESALAHAN DISIPLIN MURID: ${esc(kes.namaMurid)} (${esc(kes.kelas)})`;
+      isi = P(1, 'Dengan segala hormatnya perkara di atas adalah dirujuk.') +
+        P(2, `Dimaklumkan bahawa ${anak}/jagaan tuan/puan, ${murid2}, telah didapati melakukan kesalahan disiplin seperti berikut:`) + kesTable +
+        P(3, 'Sehubungan itu, pihak KAFA mengeluarkan <b>AMARAN RASMI</b> kepada murid berkenaan supaya tidak mengulangi kesalahan tersebut. Tindakan tatatertib yang lebih tegas akan diambil sekiranya kesalahan ini berulang.') +
+        P(4, 'Pihak tuan/puan dipohon memberi kerjasama membimbing anak/jagaan tuan/puan. Sila tandatangan ruangan <b>Diterima Oleh</b> di bawah dan kembalikan salinan surat ini kepada pihak KAFA sebagai akuan penerimaan.');
+    } else if (type === 'MAKLUMAN') {
+      tajuk = `MAKLUMAN REKOD KESALAHAN DISIPLIN MURID: ${esc(kes.namaMurid)} (${esc(kes.kelas)})`;
+      isi = P(1, 'Dengan segala hormatnya perkara di atas adalah dirujuk.') +
+        P(2, `Dimaklumkan bahawa ${anak}/jagaan tuan/puan, ${murid2}, telah direkodkan melakukan kesalahan disiplin seperti berikut:`) + kesTable +
+        P(3, 'Makluman ini dikemukakan untuk perhatian dan kerjasama pihak tuan/puan dalam memantau serta membimbing sahsiah anak/jagaan tuan/puan di rumah dan di KAFA.') +
+        P(4, 'Sila tandatangan ruangan <b>Diterima Oleh</b> di bawah sebagai akuan penerimaan surat ini.');
+    } else {
+      tajuk = `PANGGILAN IBU BAPA / PENJAGA MURID: ${esc(kes.namaMurid)} (${esc(kes.kelas)})`;
+      isi = P(1, 'Dengan segala hormatnya perkara di atas adalah dirujuk.') +
+        P(2, `Pihak Unit Disiplin KAFA memohon kehadiran tuan/puan bagi membincangkan perkara berkaitan ${anak}/jagaan tuan/puan, ${murid2}, berhubung kesalahan disiplin berikut:`) + kesTable +
+        P(3, 'Perjumpaan akan diadakan seperti berikut:') +
+        `<table class="kes"><tr><td>Tarikh &amp; Masa</td><td>:</td><td><b>${esc(appt)}</b></td></tr><tr><td>Tempat</td><td>:</td><td>BILIK UNIT DISIPLIN, ${esc(s.namaSekolah)}</td></tr></table>` +
+        P(4, 'Kehadiran dan kerjasama tuan/puan amatlah dihargai demi kebaikan dan masa depan murid. Sekiranya tuan/puan tidak dapat hadir, sila maklumkan kepada pihak KAFA lebih awal.');
+    }
+
+    const contactLine = [s.telSekolah ? 'Tel: ' + esc(s.telSekolah) : '', s.emelSekolah ? 'E-mel: ' + esc(s.emelSekolah) : ''].filter(Boolean).join(' &nbsp;|&nbsp; ');
+    const guru = s.namaGuruDisiplin ? esc(s.namaGuruDisiplin) : '&nbsp;'.repeat(48);
+
+    printHtml(`
+      <div class="lh">
+        ${logoSrc ? `<img src="${logoSrc}" alt="">` : ''}
+        <div class="lh-text"><h2>${esc(s.namaSekolah || 'KAFA RAUDHATUL JANNAH')}</h2>
+          <p>${esc(s.alamatSekolah || '')}</p>${contactLine ? `<p>${contactLine}</p>` : ''}</div>
+      </div>
+      <div class="meta"><div>Ruj. Kami&nbsp;: ${esc(kes.noRujukan)}</div><div>Tarikh&nbsp;: ${esc(tarikhSurat)}</div></div>
+      <div class="addr"><b>${esc(penjaga)}</b><br>IBU / BAPA / PENJAGA KEPADA ${esc(kes.namaMurid)}<br>${esc(murid.alamat || '')}</div>
+      <p>Tuan/Puan,</p>
+      <p style="margin-top:6px;">Assalamualaikum w.b.t. dan salam sejahtera.</p>
+      <div class="perkara">${tajuk}</div>
+      ${isi}
+      <p style="margin-top:10px;">Sekian, terima kasih.</p>
+      <p><b>WASSALAM.</b></p>
+      <div class="sign">
+        <div>
+          <p>Yang benar,</p>
+          <div class="line"></div>
+          <b>(${guru})</b><br>
+          GURU DISIPLIN &amp; KETUA GURU<br>${esc(s.namaSekolah || '')}
+        </div>
+        <div>
+          <p><b>DITERIMA OLEH:</b></p>
+          <div class="line"></div>
+          <b>(TANDATANGAN IBU BAPA / PENJAGA)</b><br>
+          Nama&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ..........................................<br>
+          No. K/P&nbsp;: ..........................................<br>
+          Tarikh&nbsp;&nbsp;&nbsp;: ..........................................
+        </div>
+      </div>
+      <div class="foot-note">Surat ini dijana melalui sistem e-Disiplin KAFA Raudhatul Jannah. Maklumat dalam surat ini adalah SULIT.</div>`);
+  }
+
+  // ==================== 5. LAPORAN & STATISTIK ====================
+  function demerit(c) {
+    const n = Number(c.mataDemerit);
+    if (c.mataDemerit !== '' && c.mataDemerit !== undefined && !isNaN(n)) return n;
+    const cat = state.data.categories.find(x => x.namaKesalahan === c.kategori);
+    return cat ? Number(cat.mataDemerit) || 0 : 0;
+  }
+
+  function renderReports() {
+    const d = state.data;
+    const muridOpts = d.students.slice().sort((a, b) => a.nama.localeCompare(b.nama))
+      .map(s => `<option value="${esc(s.id)}">${esc(s.nama)} (${esc(s.kelas)})</option>`).join('');
+
+    const agg = {};
+    d.cases.forEach(c => {
+      const a = agg[c.idMurid] || (agg[c.idMurid] = { nama: c.namaMurid, kelas: c.kelas, kes: 0, mata: 0 });
+      a.kes++; a.mata += demerit(c);
+    });
+    const top = Object.values(agg).sort((a, b) => b.mata - a.mata).slice(0, 10);
+    const topRows = top.map((a, i) => `<tr><td>${i + 1}</td><td>${esc(a.nama)}</td><td>${esc(a.kelas)}</td><td>${a.kes}</td><td><strong>${a.mata}</strong></td></tr>`).join('')
+      || '<tr><td colspan="5" style="text-align:center;">Tiada data.</td></tr>';
+
+    $('pageContainer').innerHTML = `
+      <div class="stats-grid">
+        <div class="card"><div class="card-title">Statistik Mengikut Kategori Kesalahan</div><canvas id="chartCategory" height="200"></canvas></div>
+        <div class="card"><div class="card-title">Statistik Mengikut Kelas</div><canvas id="chartClass" height="200"></canvas></div>
+        <div class="card"><div class="card-title">Kes Mengikut Jantina Murid</div><canvas id="chartGender" height="200"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">10 Murid Dengan Mata Demerit Tertinggi</div>
+        <div class="table-wrap"><table><thead><tr><th>#</th><th>Nama Murid</th><th>Kelas</th><th>Bil. Kes</th><th>Jumlah Mata Demerit</th></tr></thead><tbody>${topRows}</tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Penjanaan Laporan & Cetakan PDF</div>
+        <div class="form-grid">
+          <div class="form-group"><label for="repPeriod">Tempoh Laporan</label>
+            <select id="repPeriod"><option value="ALL">Semua Rekod (Tahunan)</option><option value="MONTH">Bulan Semasa</option><option value="TODAY">Hari Ini</option></select></div>
+          <div class="form-group" style="display:flex; align-items:flex-end;">
+            <button class="btn btn-primary" data-act="print-summary"><i class="fa-solid fa-file-pdf"></i> Cetak Laporan Ringkasan (PDF)</button></div>
+        </div>
+        <hr style="margin:16px 0; border:0; border-top:1px solid var(--border);">
+        <div class="form-grid">
+          <div class="form-group"><label for="repStudent">Laporan Rekod Disiplin Individu Murid</label><select id="repStudent">${muridOpts}</select></div>
+          <div class="form-group" style="display:flex; align-items:flex-end;">
+            <button class="btn btn-success" data-act="print-student"><i class="fa-solid fa-user-check"></i> Cetak Rekod Individu Murid</button></div>
+        </div>
+      </div>`;
+    renderCharts();
+  }
+
+  function renderCharts() {
+    if (typeof Chart === 'undefined') return;
+    const cat = {}, cls = {};
+    state.data.cases.forEach(c => { cat[c.kategori] = (cat[c.kategori] || 0) + 1; cls[c.kelas] = (cls[c.kelas] || 0) + 1; });
+    state.charts.push(new Chart($('chartCategory'), {
+      type: 'doughnut',
+      data: { labels: Object.keys(cat), datasets: [{ data: Object.values(cat), backgroundColor: ['#1e3a8a', '#3b82f6', '#f59e0b', '#dc2626', '#10b981', '#6366f1', '#14b8a6', '#a855f7'] }] }
+    }));
+    state.charts.push(new Chart($('chartClass'), {
+      type: 'bar',
+      data: { labels: Object.keys(cls), datasets: [{ label: 'Bilangan Kes', data: Object.values(cls), backgroundColor: '#1e3a8a' }] },
+      options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    }));
+    const sj = {};
+    state.data.students.forEach(x => { sj[x.id] = x.jantina; });
+    const g = { LELAKI: 0, PEREMPUAN: 0, 'TIDAK DIKETAHUI': 0 };
+    state.data.cases.forEach(c => { g[sj[c.idMurid] || 'TIDAK DIKETAHUI']++; });
+    state.charts.push(new Chart($('chartGender'), {
+      type: 'pie', data: { labels: Object.keys(g), datasets: [{ data: Object.values(g), backgroundColor: ['#0f766e', '#f59e0b', '#94a3b8'] }] }
+    }));
+  }
+
+  const TD = 'border:1px solid #000; padding:6px;';
+
+  function printSummary() {
+    const period = $('repPeriod').value;
+    const todayStr = localDate(new Date());
+    const list = state.data.cases.filter(c =>
+      period === 'TODAY' ? c.tarikh === todayStr : period === 'MONTH' ? String(c.tarikh).startsWith(todayStr.slice(0, 7)) : true);
+    const label = { ALL: 'KESELURUHAN', MONTH: 'BULAN SEMASA', TODAY: 'HARI INI' }[period];
+    const rows = list.map((c, i) => `<tr><td style="${TD}">${i + 1}</td><td style="${TD}">${esc(c.noRujukan)}</td><td style="${TD}">${esc(c.tarikh)}</td>
+      <td style="${TD}">${esc(c.namaMurid)} (${esc(c.kelas)})</td><td style="${TD}">${esc(c.kategori)}</td><td style="${TD}">${esc(c.status)}</td></tr>`).join('');
+    printHtml(`
+      <h2 style="text-align:center;">${esc(state.data.settings.namaSekolah)}</h2>
+      <h3 style="text-align:center; margin-bottom:16px;">LAPORAN REKOD DISIPLIN MURID (${label})</h3>
+      <table style="width:100%; border-collapse:collapse; font-size:12px;"><thead><tr style="background:#eee;">
+        ${['Bil', 'No. Rujukan', 'Tarikh', 'Nama Murid & Kelas', 'Kesalahan', 'Status'].map(h => `<th style="${TD}">${h}</th>`).join('')}
+      </tr></thead><tbody>${rows || `<tr><td colspan="6" style="text-align:center; padding:10px;">Tiada rekod.</td></tr>`}</tbody></table>
+      <p style="margin-top:12px; font-size:12px;">Jumlah kes: ${list.length}</p>`);
+  }
+
+  function printStudent() {
+    const murid = state.data.students.find(s => s.id === $('repStudent').value);
+    if (!murid) return toast('Sila pilih murid.', 'error');
+    const list = state.data.cases.filter(c => c.idMurid === murid.id);
+    const total = list.reduce((t, c) => t + demerit(c), 0);
+    const rows = list.map((c, i) => `<tr><td style="${TD}">${i + 1}</td><td style="${TD}">${esc(c.noRujukan)}</td><td style="${TD}">${esc(c.tarikh)}</td>
+      <td style="${TD}">${esc(c.kategori)} (${esc(c.tahap)})</td><td style="${TD}">${esc(c.huraian)}</td><td style="${TD}">${demerit(c)}</td><td style="${TD}">${esc(c.status)}</td></tr>`).join('');
+    printHtml(`
+      <h2 style="text-align:center;">${esc(state.data.settings.namaSekolah)}</h2>
+      <h3 style="text-align:center; margin-bottom:16px;">PROFIL & REKOD DISIPLIN INDIVIDU MURID</h3>
+      <p><strong>Nama Murid:</strong> ${esc(murid.nama)}<br><strong>No. KP:</strong> ${esc(murid.noKp)}<br><strong>Kelas:</strong> ${esc(murid.kelas)}<br><strong>Jantina:</strong> ${esc(murid.jantina || '')}<br>
+      <strong>Penjaga:</strong> ${esc(murid.namaPenjaga)} (${esc(murid.noTelPenjaga)})<br><strong>Jumlah Mata Demerit:</strong> ${total}</p>
+      <table style="width:100%; border-collapse:collapse; font-size:12px; margin-top:12px;"><thead><tr style="background:#eee;">
+        ${['Bil', 'Rujukan', 'Tarikh', 'Kesalahan', 'Keterangan', 'Mata', 'Status'].map(h => `<th style="${TD}">${h}</th>`).join('')}
+      </tr></thead><tbody>${rows || `<tr><td colspan="7" style="text-align:center; padding:10px;">Tiada rekod kesalahan disiplin.</td></tr>`}</tbody></table>`);
+  }
+
+  // ==================== 6. TETAPAN (ADMIN) ====================
+  function renderSettings() {
+    const d = state.data, s = d.settings;
+    const stCls = st => st === 'Aktif' ? 'badge-selesai' : st === 'Menunggu' ? 'badge-menunggu' : st === 'Ditolak' ? 'badge-ditolak' : 'badge-off';
+    const userRows = d.users.map(u => {
+      const self = u.id === state.user.id;
+      const editBtn = `<button class="btn btn-outline btn-sm" data-act="edit-item" data-type="user" data-id="${esc(u.id)}"><i class="fa-solid fa-pen"></i> Edit</button>`;
+      let btns;
+      if (self) btns = '<span class="muted small">(anda)</span>';
+      else if (u.status === 'Menunggu') btns = `<button class="btn btn-success btn-sm" data-act="toggle-user" data-id="${esc(u.id)}" data-status="Aktif"><i class="fa-solid fa-check"></i> Luluskan</button>
+          <button class="btn btn-danger btn-sm" data-act="toggle-user" data-id="${esc(u.id)}" data-status="Ditolak"><i class="fa-solid fa-xmark"></i> Tolak</button>`;
+      else btns = `<button class="btn btn-outline btn-sm" data-act="toggle-user" data-id="${esc(u.id)}" data-status="${u.status === 'Aktif' ? 'Tidak Aktif' : 'Aktif'}">${u.status === 'Aktif' ? 'Nyahaktif' : 'Aktifkan'}</button>
+          <button class="btn btn-outline btn-sm" data-act="reset-user" data-id="${esc(u.id)}"><i class="fa-solid fa-key"></i> Reset</button>`;
+      const delBtn = self ? '' : `<button class="btn btn-outline btn-sm" style="color:var(--danger);" data-act="delete-user" data-id="${esc(u.id)}" data-name="${esc(u.nama)}"><i class="fa-solid fa-trash"></i> Padam</button>`;
+      return `<tr><td>${esc(u.username)}</td><td>${esc(u.nama)}</td><td>${esc(u.jantina || '-')}</td><td><strong>${esc(u.role)}</strong></td><td>${esc(u.jawatan)}</td><td>${esc(u.email || '-')}</td>
+        <td><span class="badge ${stCls(u.status)}">${esc(u.status)}</span></td><td style="white-space:nowrap;">${editBtn} ${btns} ${delBtn}</td></tr>`;
+    }).join('');
+    const classOpts = d.classes.map(c => `<option value="${esc(c.namaKelas)}">${esc(c.namaKelas)}</option>`).join('');
+    const sel = (id, val, opts) => `<select id="${id}">${opts.map(o => `<option value="${o[0]}" ${o[0] === val ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
+    const caps = '<div class="caps-note"><i class="fa-solid fa-triangle-exclamation"></i><div><b>PERINGATAN:</b> SILA TULIS SEMUA MAKLUMAT DALAM <u>HURUF BESAR</u> (E-MEL &amp; KATA LALUAN DIKECUALIKAN).</div></div>';
+
+    $('pageContainer').innerHTML = `
+      <div class="card">
+        <div class="card-title">Tetapan Umum Sekolah &amp; Sistem</div>
+        ${caps}
+        <form data-form="general">
+          <div class="form-grid">
+            <div class="form-group"><label>Nama Sekolah</label><input type="text" id="setNamaSekolah" value="${esc(s.namaSekolah)}" maxlength="150" required></div>
+            <div class="form-group"><label>Tahun Akademik Semasa</label><input type="number" id="setTahun" value="${esc(s.tahunAkademik)}" min="2000" max="2999" required></div>
+            <div class="form-group"><label>Nama Guru Disiplin &amp; Ketua Guru (untuk tandatangan surat)</label><input type="text" id="setGuruDisiplin" value="${esc(s.namaGuruDisiplin)}" maxlength="100"></div>
+            <div class="form-group"><label>Alamat Sekolah</label><input type="text" id="setAlamat" value="${esc(s.alamatSekolah)}" maxlength="250" required></div>
+            <div class="form-group"><label>No. Telefon Sekolah</label><input type="text" id="setTel" value="${esc(s.telSekolah)}" maxlength="30"></div>
+            <div class="form-group"><label>E-mel Sekolah (rujukan privasi &amp; surat)</label><input type="email" id="setEmelSek" value="${esc(s.emelSekolah)}" maxlength="120"></div>
+            <div class="form-group"><label>Notifikasi E-mel</label>${sel('setNotif', s.notifEmail === 'Ya' ? 'Ya' : 'Tidak', [['Ya', 'Aktif'], ['Tidak', 'Tidak aktif']])}</div>
+            <div class="form-group"><label>Pendaftaran Sendiri di Halaman Log Masuk</label>${sel('setReg', s.pendaftaranTerbuka === 'Tidak' ? 'Tidak' : 'Ya', [['Ya', 'Dibuka (perlu kelulusan Admin)'], ['Tidak', 'Ditutup']])}</div>
+            <div class="form-group"><label>Kod Pendaftaran (DISYORKAN: beri kepada guru yang dibenarkan sahaja)</label><input type="text" id="setKod" value="${esc(s.kodPendaftaran)}" maxlength="30" autocomplete="off" placeholder="KOSONGKAN JIKA TIDAK MAHU KOD"></div>
+          </div>
+          <div class="muted small" style="margin-bottom:10px;">Menukar tahun akademik akan memulakan semula nombor rujukan (cth. RJ-2027-0001). Peranan <b>Admin</b> hanya boleh dicipta oleh Admin di bawah; ia tidak boleh didaftar sendiri.</div>
+          <button type="submit" class="btn btn-primary">Simpan Tetapan Umum</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Pengurusan Akaun Pengguna</div>
+        ${caps}
+        <div class="callout"><b>Syarat kata laluan:</b> sekurang-kurangnya 6 aksara, ada huruf dan nombor.</div>
+        <form data-form="addUser" style="margin-bottom:16px;">
+          <div class="form-grid">
+            <div class="form-group"><label>ID Log Masuk</label><input type="text" id="uUser" placeholder="CONTOH: USTAZ.AHMAD" maxlength="30" required></div>
+            <div class="form-group"><label>Nama Penuh</label><input type="text" id="uNama" placeholder="NAMA PENUH" maxlength="100" required></div>
+            <div class="form-group"><label>Jantina</label><select id="uJantina" required><option value="">-- PILIH --</option><option value="LELAKI">1) LELAKI</option><option value="PEREMPUAN">2) PEREMPUAN</option></select></div>
+            <div class="form-group"><label>Peranan</label><select id="uRole"><option value="Guru">GURU</option><option value="Unit Disiplin">UNIT DISIPLIN</option><option value="Admin">ADMIN</option></select></div>
+            <div class="form-group"><label>Jawatan</label><input type="text" id="uJawatan" placeholder="CONTOH: GURU DISIPLIN" maxlength="80" required></div>
+            <div class="form-group"><label>E-mel (pilihan)</label><input type="email" id="uEmail" maxlength="120"></div>
+            <div class="form-group"><label>Kata Laluan Sementara</label>
+              <input type="password" id="uPass" autocomplete="new-password" data-pwcheck data-pw-user="uUser" data-pw-name="uNama" required>
+              <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;" data-act="suggest-pw" data-p1="uPass"><i class="fa-solid fa-wand-magic-sparkles"></i> Cadangkan kata laluan</button></div>
+          </div>
+          <button type="submit" class="btn btn-success"><i class="fa-solid fa-user-plus"></i> Tambah Pengguna</button>
+        </form>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Nama</th><th>Jantina</th><th>Peranan</th><th>Jawatan</th><th>E-mel</th><th>Status</th><th>Tindakan</th></tr></thead><tbody>${userRows}</tbody></table></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="card">
+          <div class="card-title">Tambah Kelas Baharu</div>
+          <form data-form="addClass">
+            <div class="form-group"><input type="text" id="cNama" placeholder="NAMA KELAS (CTH: 3 CEKAL)" maxlength="40" required></div>
+            <div class="form-group"><input type="text" id="cTing" placeholder="TAHUN / TINGKATAN" maxlength="40" required></div>
+            <div class="form-group"><input type="text" id="cGuru" placeholder="NAMA GURU KELAS" maxlength="100" required></div>
+            <button type="submit" class="btn btn-primary btn-sm">Simpan Kelas</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-title">Tambah Kategori Kesalahan</div>
+          <form data-form="addCategory">
+            <div class="form-group"><input type="text" id="catKod" placeholder="KOD (CTH: K07)" maxlength="10" required></div>
+            <div class="form-group"><input type="text" id="catNama" placeholder="NAMA KESALAHAN" maxlength="120" required></div>
+            <div class="form-group"><select id="catTahap"><option>Ringan</option><option>Sederhana</option><option>Berat</option></select></div>
+            <div class="form-group"><input type="number" id="catMata" placeholder="MATA DEMERIT (0-100)" min="0" max="100" required></div>
+            <button type="submit" class="btn btn-primary btn-sm">Simpan Kategori</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-title">Daftar Murid Baharu</div>
+          <form data-form="addStudent">
+            <div class="form-group"><input type="text" id="sNama" placeholder="NAMA PENUH MURID" maxlength="100" required></div>
+            <div class="form-group"><input type="text" id="sKp" placeholder="NO. KP (12 DIGIT)" inputmode="numeric" maxlength="14" required></div>
+            <div class="form-group"><select id="sJantina"><option value="">JANTINA: AUTO DARI NO. KP</option><option value="LELAKI">1) LELAKI</option><option value="PEREMPUAN">2) PEREMPUAN</option></select></div>
+            <div class="form-group"><select id="sKelas" required><option value="">-- PILIH KELAS --</option>${classOpts}</select></div>
+            <div class="form-group"><input type="text" id="sPenjaga" placeholder="NAMA PENJAGA" maxlength="100" required></div>
+            <div class="form-group"><input type="text" id="sTel" placeholder="NO. TEL PENJAGA" maxlength="20" required></div>
+            <div class="form-group"><input type="text" id="sAlamat" placeholder="ALAMAT RUMAH" maxlength="250" required></div>
+            <button type="submit" class="btn btn-primary btn-sm">Daftar Murid</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Import Murid Pukal (Salin dari Excel / CSV)</div>
+        <p class="muted small" style="margin-bottom:8px;">Satu murid setiap baris, lajur: <code>NAMA, NO. KP, JANTINA, KELAS, NAMA PENJAGA, NO. TEL PENJAGA, ALAMAT</code> (dipisah koma atau tab). Jantina: <code>L</code>/<code>P</code> atau <code>LELAKI</code>/<code>PEREMPUAN</code>; kosongkan untuk ditentukan automatik daripada digit akhir No. KP. Kelas mesti sudah wujud. Maksimum 500 baris. Semua teks ditukar kepada HURUF BESAR.</p>
+        <form data-form="importStudents">
+          <div class="form-group"><textarea id="impText" rows="6" placeholder="AHMAD BIN ALI, 100101101234, L, 4 AMANAH, ALI BIN ABU, 012-3456789, NO 1 JALAN 2" required></textarea></div>
+          <button type="submit" class="btn btn-primary btn-sm" id="btnImport"><i class="fa-solid fa-file-import"></i> Import</button>
+        </form>
+        <div id="impResult" class="small" style="margin-top:10px; color:var(--danger); white-space:pre-line;"></div>
+      </div>`;
+  }
+
+  async function adminCall(action, payload, btn, after) {
+    const run = async () => {
+      const res = await api(action, payload);
+      if (!res.ok) { if (!res.silent) toast(res.msg, 'error'); return res; }
+      toast(res.msg, 'success');
+      await refreshData();
+      if (after) after(res);
+      return res;
+    };
+    return btn ? busy(btn, 'Menyimpan...', run) : run();
+  }
+
+  function parseImport(text) {
+    return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
+      const parts = line.indexOf('\t') >= 0 ? line.split('\t') : line.split(',');
+      const f = parts.map(x => x.trim());
+      return { nama: f[0], noKp: f[1], jantina: f[2], kelas: f[3], namaPenjaga: f[4], noTelPenjaga: f[5], alamat: f.slice(6).join(', ') };
+    }).filter(r => String(r.nama).toLowerCase() !== 'nama');
+  }
+
+  // ==================== 7. AUDIT LOG ====================
+  function renderAuditLog() {
+    const rows = state.data.audit.map(a => `<tr><td style="white-space:nowrap;">${esc(a.timestamp)}</td>
+      <td>${esc(a.namaUser)} <small class="muted">(${esc(a.role)})</small></td><td><span class="badge badge-ringan">${esc(a.aktiviti)}</span></td><td>${esc(a.butiran)}</td></tr>`).join('')
+      || '<tr><td colspan="4" style="text-align:center;">Tiada rekod audit.</td></tr>';
+    $('pageContainer').innerHTML = `
+      <div class="card"><div class="card-title">Log Audit Keselamatan & Aktiviti Pengguna <small class="muted">(150 terkini)</small></div>
+        <div class="table-wrap"><table><thead><tr><th>Masa</th><th>Pengguna</th><th>Aktiviti</th><th>Butiran</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }
+
+
+  // ==================== 8. DATA INDUK: EDIT / PADAM ====================
+  const rowBtns = (type, id) =>
+    `<button class="btn btn-outline btn-sm" data-act="edit-item" data-type="${type}" data-id="${esc(id)}"><i class="fa-solid fa-pen"></i> Edit</button>
+     <button class="btn btn-outline btn-sm" style="color:var(--danger);" data-act="delete-item" data-type="${type}" data-id="${esc(id)}"><i class="fa-solid fa-trash"></i> Padam</button>`;
+
+  function renderMaster() {
+    const d = state.data;
+    const classRows = d.classes.map(c => `<tr><td><strong>${esc(c.namaKelas)}</strong></td><td>${esc(c.tingkatan)}</td><td>${esc(c.guruKelas)}</td>
+      <td>${d.students.filter(s => s.kelas === c.namaKelas).length}</td><td style="white-space:nowrap;">${rowBtns('class', c.id)}</td></tr>`).join('')
+      || '<tr><td colspan="5" style="text-align:center;">Tiada kelas.</td></tr>';
+    const catRows = d.categories.map(c => `<tr><td>${esc(c.kod)}</td><td>${esc(c.namaKesalahan)}</td><td><span class="badge badge-${tahapClass(c.tahap)}">${esc(c.tahap)}</span></td>
+      <td>${esc(c.mataDemerit)}</td><td style="white-space:nowrap;">${rowBtns('category', c.id)}</td></tr>`).join('')
+      || '<tr><td colspan="5" style="text-align:center;">Tiada kategori.</td></tr>';
+    const classOpts = d.classes.map(c => `<option value="${esc(c.namaKelas)}">${esc(c.namaKelas)}</option>`).join('');
+
+    $('pageContainer').innerHTML = `
+      <div class="card">
+        <div class="card-title"><span>Senarai Murid</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="masterSearch" placeholder="Cari nama / No. KP..." style="width:210px;">
+            <select id="masterClass" style="width:150px;"><option value="">Semua Kelas</option>${classOpts}</select>
+          </div></div>
+        <div class="table-wrap"><table><thead><tr><th>Nama</th><th>No. KP</th><th>Jantina</th><th>Kelas</th><th>Penjaga</th><th>No. Tel</th><th>Tindakan</th></tr></thead>
+          <tbody id="masterStudentBody"></tbody></table></div>
+        <div class="muted small" id="masterCount" style="margin-top:10px;"></div>
+      </div>
+      <div class="card"><div class="card-title">Senarai Kelas</div>
+        <div class="table-wrap"><table><thead><tr><th>Kelas</th><th>Tingkatan</th><th>Guru Kelas</th><th>Bil. Murid</th><th>Tindakan</th></tr></thead><tbody>${classRows}</tbody></table></div>
+        <div class="muted small" style="margin-top:8px;">Kelas hanya boleh dipadam jika tiada murid. Menukar nama kelas akan memindahkan semua murid ke nama baharu.</div></div>
+      <div class="card"><div class="card-title">Senarai Kategori Kesalahan</div>
+        <div class="table-wrap"><table><thead><tr><th>Kod</th><th>Kesalahan</th><th>Tahap</th><th>Mata</th><th>Tindakan</th></tr></thead><tbody>${catRows}</tbody></table></div>
+        <div class="muted small" style="margin-top:8px;">Kes sedia ada mengekalkan tahap & mata asal semasa didaftarkan, walaupun kategori diedit atau dipadam.</div></div>`;
+    filterMaster();
+  }
+
+  function filterMaster() {
+    const q = ($('masterSearch').value || '').toLowerCase();
+    const k = $('masterClass').value;
+    const all = state.data.students.filter(s => (!k || s.kelas === k) &&
+      (!q || String(s.nama).toLowerCase().includes(q) || String(s.noKp).includes(q)));
+    const shown = all.slice(0, 50);
+    $('masterStudentBody').innerHTML = shown.map(s => `<tr><td><strong>${esc(s.nama)}</strong></td><td>${esc(s.noKp)}</td><td>${esc(s.jantina || '')}</td><td>${esc(s.kelas)}</td>
+      <td>${esc(s.namaPenjaga)}</td><td>${esc(s.noTelPenjaga)}</td><td style="white-space:nowrap;">${rowBtns('student', s.id)}</td></tr>`).join('')
+      || '<tr><td colspan="7" style="text-align:center;">Tiada murid ditemui.</td></tr>';
+    $('masterCount').textContent = `Memaparkan ${shown.length} daripada ${all.length} murid.` + (all.length > 50 ? ' Gunakan carian untuk menapis.' : '');
+  }
+
+  const EDIT_DEFS = {
+    student: { title: 'Edit Murid', update: 'updateStudent', del: 'deleteStudent', list: () => state.data.students,
+      confirm: 'Padam murid ini? Tindakan ini tidak boleh diundur.',
+      fields: [['nama', 'Nama Murid', 'text'], ['noKp', 'No. KP (12 digit)', 'text'], ['jantina', 'Jantina', 'jantina'], ['kelas', 'Kelas', 'class'],
+               ['namaPenjaga', 'Nama Penjaga', 'text'], ['noTelPenjaga', 'No. Tel Penjaga', 'text'], ['alamat', 'Alamat', 'text']] },
+    class: { title: 'Edit Kelas', update: 'updateClass', del: 'deleteClass', list: () => state.data.classes,
+      confirm: 'Padam kelas ini?',
+      fields: [['namaKelas', 'Nama Kelas', 'text'], ['tingkatan', 'Tingkatan', 'text'], ['guruKelas', 'Guru Kelas', 'text']] },
+    category: { title: 'Edit Kategori Kesalahan', update: 'updateCategory', del: 'deleteCategory', list: () => state.data.categories,
+      confirm: 'Padam kategori ini? Kes sedia ada tidak terjejas.',
+      fields: [['kod', 'Kod', 'text'], ['namaKesalahan', 'Nama Kesalahan', 'text'], ['tahap', 'Tahap', 'tahap'], ['mataDemerit', 'Mata Demerit (0-100)', 'number']] },
+    user: { title: 'Edit Pengguna', update: 'updateUser', list: () => state.data.users,
+      fields: [['nama', 'Nama Penuh', 'text'], ['jantina', 'Jantina', 'jantina'], ['jawatan', 'Jawatan', 'text'], ['role', 'Peranan', 'role'], ['email', 'E-mel Notifikasi', 'email']] }
+  };
+
+  function openEdit(type, id) {
+    const def = EDIT_DEFS[type];
+    const rec = def && def.list().find(x => x.id === id);
+    if (!rec) return;
+    state.edit = { type: type, id: id };
+    const sel = (name, opts, cur) => `<select name="${name}">${opts.map(o => `<option value="${esc(o)}" ${o === cur ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+    $('editTitle').textContent = def.title;
+    $('editBody').innerHTML = def.fields.map(([name, label, kind]) => {
+      let input;
+      if (kind === 'class') input = sel(name, state.data.classes.map(c => c.namaKelas), rec[name]);
+      else if (kind === 'tahap') input = sel(name, ['Ringan', 'Sederhana', 'Berat'], rec[name]);
+      else if (kind === 'role') input = sel(name, ['Guru', 'Unit Disiplin', 'Admin'], rec[name]);
+      else if (kind === 'jantina') input = sel(name, ['LELAKI', 'PEREMPUAN'], rec[name]);
+      else input = `<input type="${kind === 'number' ? 'number' : kind === 'email' ? 'email' : 'text'}" name="${name}" value="${esc(rec[name])}" ${kind === 'number' ? 'min="0" max="100"' : ''}>`;
+      return `<div class="form-group"><label>${esc(label)}</label>${input}</div>`;
+    }).join('');
+    $('editModal').style.display = 'flex';
+  }
+
+  function submitEdit(form) {
+    const def = EDIT_DEFS[state.edit.type];
+    const payload = { id: state.edit.id };
+    Array.from(form.elements).forEach(el => { if (el.name) payload[el.name] = el.value; });
+    return adminCall(def.update, payload, $('btnEdit'), () => closeModal('editModal'));
+  }
+
+  function deleteItem(type, id) {
+    const def = EDIT_DEFS[type];
+    if (def && def.del && confirm(def.confirm)) adminCall(def.del, { id: id });
+  }
+
+  // ==================== PROFIL & E-MEL ====================
+  function openProfile() {
+    $('profEmail').value = (state.data.profile && state.data.profile.email) || '';
+    $('profileModal').style.display = 'flex';
+  }
+
+  async function submitProfile() {
+    await busy($('btnProfile'), 'Menyimpan...', async () => {
+      const res = await api('updateProfile', { email: $('profEmail').value });
+      if (!res.ok) return res.silent || toast(res.msg, 'error');
+      state.data.profile = { email: $('profEmail').value.trim().toLowerCase() };
+      toast(res.msg, 'success');
+      closeModal('profileModal');
+    });
+  }
+
+  // ==================== TUKAR KATA LALUAN ====================
+  function openPassword(force) {
+    state.forcePw = !!force;
+    $('pwForceNote').hidden = !force;
+    $('pwCloseBtn').hidden = !!force;
+    ['pwOld', 'pwNew', 'pwNew2'].forEach(id => { $(id).value = ''; });
+    $('pwModal').style.display = 'flex';
+  }
+
+  async function submitPassword() {
+    if ($('pwNew').value !== $('pwNew2').value) return toast('Pengesahan kata laluan tidak sepadan.', 'error');
+    { const bad = pwFailures($('pwNew').value, { username: state.user.username, nama: state.user.nama }); if (bad.length) return toast('Syarat kata laluan: ' + bad.join('; '), 'error', 9000); }
+    await busy($('btnPw'), 'Menyimpan...', async () => {
+      const res = await api('changePassword', { oldPassword: $('pwOld').value, newPassword: $('pwNew').value });
+      if (!res.ok) return res.silent || toast(res.msg, 'error');
+      toast(res.msg, 'success');
+      state.forcePw = false;
+      closeModal('pwModal');
+    });
+  }
+
+  // ==================== DASAR KATA LALUAN KUAT (pantulan pelayan) ====================
+  const PW_RULES = [['len', '6-64 aksara'], ['letter', 'ada huruf'], ['digit', 'ada nombor'], ['personal', 'tidak sama dengan ID']];
+
+  function pwCheck(pw, ctx) {
+    const p = String(pw || ''), id = String((ctx && ctx.username) || '').toLowerCase();
+    return { len: p.length >= 6 && p.length <= 64, letter: /[A-Za-z]/.test(p), digit: /\d/.test(p), personal: !id || p.toLowerCase() !== id };
+  }
+  function pwFailures(pw, ctx) {
+    const r = pwCheck(pw, ctx);
+    return PW_RULES.filter(x => !r[x[0]]).map(x => x[1]);
+  }
+
+  function pwCtxFor(el) {
+    const val = (ref, me) => ref === '@me' ? (state.user ? state.user[me] : '') : (ref && $(ref) ? $(ref).value : '');
+    return { username: val(el.getAttribute('data-pw-user'), 'username'), nama: val(el.getAttribute('data-pw-name'), 'nama') };
+  }
+
+  function updatePwMeter(el) {
+    let box = el.parentNode.querySelector('.pw-meter');
+    if (!box) { box = document.createElement('div'); box.className = 'pw-meter'; el.insertAdjacentElement('afterend', box); }
+    if (!el.value) { box.innerHTML = ''; return; }
+    const r = pwCheck(el.value, pwCtxFor(el));
+    const ok = PW_RULES.filter(x => r[x[0]]).length, all = ok === PW_RULES.length;
+    const lvl = all ? ['DITERIMA', 'good'] : ok >= 3 ? ['HAMPIR', 'mid'] : ['BELUM CUKUP', 'bad'];
+    box.innerHTML = `<div class="pw-bar ${lvl[1]}"><i style="width:${Math.round(ok / PW_RULES.length * 100)}%"></i></div>
+      <div class="pw-label ${lvl[1]}">Status: <b>${lvl[0]}</b></div>
+      <ul class="pw-list">${PW_RULES.map(x => `<li class="${r[x[0]] ? 'ok' : 'no'}"><i class="fa-solid ${r[x[0]] ? 'fa-circle-check' : 'fa-circle-xmark'}"></i> ${esc(x[1])}</li>`).join('')}</ul>`;
+  }
+
+  function genPassword(ctx) {
+    const L = 'abcdefghijkmnpqrstuvwxyz', D = '23456789';
+    const rnd = n => { const a = new Uint32Array(1); window.crypto.getRandomValues(a); return a[0] % n; };
+    let pw = '';
+    for (let i = 0; i < 5; i++) pw += L[rnd(L.length)];
+    for (let i = 0; i < 3; i++) pw += D[rnd(D.length)];
+    return pw;
+  }
+
+  function suggestPw(el) {
+    const p1 = $(el.dataset.p1), p2 = el.dataset.p2 ? $(el.dataset.p2) : null;
+    const pw = genPassword(pwCtxFor(p1));
+    if (!pw) return toast('Gagal menjana kata laluan. Cuba lagi.', 'error');
+    p1.value = pw; if (p2) p2.value = pw;
+    updatePwMeter(p1);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pw).catch(() => {});
+    toast('Kata laluan dicadangkan: ' + pw + '  — SALIN & SIMPAN DI TEMPAT SELAMAT.', 'success', 25000);
+  }
+
+  // ==================== ARKIB & RESET (ADMIN) ====================
+  function openArchive() {
+    const years = {};
+    let total = 0;
+    state.data.cases.forEach(c => { if (c.status === 'Selesai') { const y = String(c.tarikh).slice(0, 4); years[y] = (years[y] || 0) + 1; total++; } });
+    $('arcTahun').innerHTML = `<option value="">SEMUA TAHUN (${total} KES SELESAI)</option>` +
+      Object.keys(years).sort().reverse().map(y => `<option value="${esc(y)}">${esc(y)} (${years[y]} KES SELESAI)</option>`).join('');
+    $('arcAudit').checked = false;
+    $('arcConfirm').value = '';
+    $('archiveModal').style.display = 'flex';
+  }
+
+  async function submitArchive() {
+    await busy($('btnArchive'), 'Mengarkib... jangan tutup halaman', async () => {
+      const res = await api('archiveData', { tahun: $('arcTahun').value, includeAudit: $('arcAudit').checked, confirm: $('arcConfirm').value });
+      if (!res.ok) return res.silent || toast(res.msg, 'error', 9000);
+      toast(res.msg, 'success', 9000);
+      closeModal('archiveModal');
+      refreshData();
+    });
+  }
+
+  // ==================== RUJUKAN: PRIVASI, TERMA, FAQ ====================
+  let legalCtx = { doc: 'privasi', lang: 'BM' };
+  const publicSettings = () => Object.assign({}, state.pub || {}, state.data.settings || {});
+
+  function openLegal(doc, lang) {
+    const d = window.EDLegal && window.EDLegal.DOCS[doc];
+    if (!d) return;
+    legalCtx = { doc: doc, lang: lang || 'BM' };
+    $('legalTitle').textContent = d.title;
+    $('legalLangBar').hidden = !d.lang;
+    $('legalBody').innerHTML = d.render(publicSettings(), legalCtx.lang);
+    $('legalModal').style.display = 'flex';
+    $('legalModal').querySelector('.modal-box').scrollTop = 0;
+  }
+
+  // ==================== APLIKASI TELEFON (PWA) ====================
+  let deferredPrompt = null;
+  function setupPwa() {
+    if (HAS_GAS) return; // dalam Apps Script, PWA tidak dapat dipasang; guna pautan GitHub Pages
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('btnInstall').hidden = false; });
+    window.addEventListener('appinstalled', () => { $('btnInstall').hidden = true; deferredPrompt = null; });
+    const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone;
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) $('iosHint').hidden = false;
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  function installApp() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt = null;
+    $('btnInstall').hidden = true;
+  }
+
+  // ==================== PENGENDALI ACARA (DELEGASI) ====================
+  function pwGuard(pw, ctx) {
+    const bad = pwFailures(pw, ctx);
+    if (bad.length) { toast('Syarat kata laluan belum dipenuhi: ' + bad.join('; ') + '.', 'error', 9000); return false; }
+    return true;
+  }
+
+  const forms = {
+    login: handleLogin,
+    selfRegister: f => {
+      if (!pwGuard($('srPass').value, { username: $('srUser').value, nama: $('srNama').value })) return showSrError('IKUT SYARAT KATA LALUAN YANG DIPAPARKAN.');
+      return handleSelfRegister();
+    },
+    newCase: submitNewCase,
+    action: submitAction,
+    password: submitPassword,
+    edit: submitEdit,
+    profile: submitProfile,
+    archive: submitArchive,
+    general: f => adminCall('saveGeneral', { data: {
+      namaSekolah: $('setNamaSekolah').value, tahunAkademik: $('setTahun').value, namaGuruDisiplin: $('setGuruDisiplin').value,
+      alamatSekolah: $('setAlamat').value, telSekolah: $('setTel').value, emelSekolah: $('setEmelSek').value,
+      notifEmail: $('setNotif').value, pendaftaranTerbuka: $('setReg').value, kodPendaftaran: $('setKod').value } }, f.querySelector('button[type=submit]')),
+    addUser: f => {
+      if (!pwGuard($('uPass').value, { username: $('uUser').value, nama: $('uNama').value })) return;
+      return adminCall('addUser', {
+        username: $('uUser').value, password: $('uPass').value, nama: $('uNama').value, jantina: $('uJantina').value,
+        role: $('uRole').value, jawatan: $('uJawatan').value, email: $('uEmail').value }, f.querySelector('button[type=submit]'));
+    },
+    addClass: f => adminCall('addClass', { namaKelas: $('cNama').value, tingkatan: $('cTing').value, guruKelas: $('cGuru').value }, f.querySelector('button[type=submit]')),
+    addCategory: f => adminCall('addCategory', {
+      kod: $('catKod').value, namaKesalahan: $('catNama').value, tahap: $('catTahap').value, mataDemerit: $('catMata').value }, f.querySelector('button[type=submit]')),
+    addStudent: f => adminCall('addStudent', {
+      nama: $('sNama').value, noKp: $('sKp').value, jantina: $('sJantina').value, kelas: $('sKelas').value, namaPenjaga: $('sPenjaga').value,
+      noTelPenjaga: $('sTel').value, alamat: $('sAlamat').value }, f.querySelector('button[type=submit]')),
+    importStudents: async f => {
+      const rows = parseImport($('impText').value);
+      if (!rows.length) return toast('Tiada baris data sah.', 'error');
+      const res = await adminCall('importStudents', { rows: rows }, $('btnImport'));
+      const box = $('impResult');
+      if (box && res && res.errors && res.errors.length) box.textContent = res.errors.join('\n');
+    }
+  };
+
+  const acts = {
+    nav: el => switchTab(el.dataset.tab),
+    refresh: () => refreshData(),
+    logout: () => doLogout(),
+    'toggle-sidebar': () => $('sidebar').classList.toggle('open'),
+    'open-case': el => openCase(el.dataset.ref),
+    'view-proof': el => viewProof(el.dataset.ref, el),
+    'close-modal': el => closeModal(el.dataset.modal),
+    'open-password': () => openPassword(false),
+    'open-profile': openProfile,
+    'open-archive': openArchive,
+    'edit-item': el => openEdit(el.dataset.type, el.dataset.id),
+    'delete-item': el => deleteItem(el.dataset.type, el.dataset.id),
+    'print-letter': printLetter,
+    'print-summary': printSummary,
+    'print-student': printStudent,
+    'auth-tab': el => switchAuthTab(el.dataset.tab),
+    legal: el => openLegal(el.dataset.doc),
+    'legal-lang': el => openLegal(legalCtx.doc, el.dataset.lang),
+    'install-app': installApp,
+    'suggest-pw': suggestPw,
+    'toggle-user': el => {
+      const st = el.dataset.status;
+      const msg = st === 'Ditolak' ? 'Tolak pendaftaran pengguna ini?' : 'Nyahaktifkan pengguna ini? Sesi aktifnya akan ditamatkan.';
+      if (st === 'Aktif' || confirm(msg)) adminCall('setUserStatus', { userId: el.dataset.id, status: st });
+    },
+    'delete-user': el => {
+      const v = prompt('PADAM AKAUN "' + (el.dataset.name || 'PENGGUNA INI') + '" SECARA KEKAL?\nRekod kes yang pernah dilaporkan akan dikekalkan.\n\nTaip PADAM untuk mengesahkan:');
+      if (v === null) return;
+      if (v.trim().toUpperCase() === 'PADAM') adminCall('deleteUser', { id: el.dataset.id, sah: 'PADAM' });
+      else toast('Pengesahan tidak sepadan. Akaun tidak dipadam.', 'error');
+    },
+    'reset-user': el => {
+      const u = state.data.users.find(x => x.id === el.dataset.id) || {};
+      const pw = prompt('Masukkan kata laluan sementara (6+ aksara, ada huruf dan nombor):');
+      if (pw && pwGuard(pw, { username: u.username, nama: u.nama })) adminCall('resetUserPassword', { userId: el.dataset.id, newPassword: pw });
+    }
+  };
+
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-act]');
+    if (!el || !acts[el.dataset.act]) return;
+    if (el.tagName === 'A') e.preventDefault();
+    acts[el.dataset.act](el);
+  });
+
+  document.addEventListener('submit', e => {
+    const f = e.target.closest('form[data-form]');
+    if (!f) return;
+    e.preventDefault();
+    const h = forms[f.dataset.form];
+    if (h) h(f);
+  });
+
+  document.addEventListener('change', e => {
+    if (e.target.id === 'regKelas') filterStudentsByClass();
+    else if (e.target.id === 'regKategori') updateTahap();
+    else if (e.target.id === 'filterStatus') filterCaseTable();
+    else if (e.target.id === 'masterClass') filterMaster();
+  });
+
+  document.addEventListener('input', e => {
+    const el = e.target;
+    // Semua ruangan teks = HURUF BESAR (kecuali e-mel, kata laluan, nombor, tarikh, dan yang bertanda data-nouc)
+    if ((el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && (el.type === 'text' || el.type === ''))) && !el.hasAttribute('data-nouc') && !el.readOnly) {
+      const up = el.value.toUpperCase();
+      if (up !== el.value) {
+        const a = el.selectionStart, b = el.selectionEnd;
+        el.value = up;
+        try { el.setSelectionRange(a, b); } catch (err) { /* abaikan */ }
+      }
+    }
+    if (el.id === 'searchCase') filterCaseTable();
+    else if (el.id === 'masterSearch') filterMaster();
+    if (el.hasAttribute && el.hasAttribute('data-pwcheck')) updatePwMeter(el);
+    else if (['srUser', 'srNama', 'uUser', 'uNama'].indexOf(el.id) >= 0) {
+      const pw = $(el.id.charAt(0) === 's' ? 'srPass' : 'uPass');
+      if (pw && pw.value) updatePwMeter(pw);
+    }
+  });
+
+  // ==================== MULA ====================
+  document.querySelectorAll('.app-ver').forEach(n => { n.textContent = VERSION; });
+  document.querySelectorAll('.app-year').forEach(n => { n.textContent = new Date().getFullYear(); });
+  applyLogo();
+  setupPwa();
+  // Animasi 3D dimuatkan kemudian, dan hanya pada skrin besar, supaya halaman cepat dibuka.
+  function load3d() {
+    if (window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    const el = document.createElement('script');
+    el.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+    el.onload = () => {
+      if (!state.user) startLoginScene();
+      else if ($('dashScene') && window.EDScene) window.EDScene.start($('dashScene'), { mode: 'banner' });
+    };
+    document.body.appendChild(el);
+  }
+  startLoginScene();
+  window.addEventListener('load', load3d);
+  const restore = store.get('edisiplin_token') ? busy($('btnLogin'), 'Memuatkan...', restoreSession) : Promise.resolve(false);
+  restore.then(ok => { if (!ok) loadPublicInfo(); });
+})();
+</script>
+</body>
+</html>
