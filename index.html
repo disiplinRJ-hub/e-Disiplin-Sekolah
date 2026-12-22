@@ -1775,7 +1775,7 @@ window.EDScene = (function () {
       <h2 style="text-align:center;">${esc(state.data.settings.namaSekolah)}</h2>
       <h3 style="text-align:center; margin-bottom:16px;">PROFIL & REKOD DISIPLIN INDIVIDU MURID</h3>
       <p><strong>Nama Murid:</strong> ${esc(murid.nama)}<br><strong>No. KP:</strong> ${esc(murid.noKp)}<br><strong>Kelas:</strong> ${esc(murid.kelas)}<br><strong>Jantina:</strong> ${esc(murid.jantina || '')}<br>
-      <strong>Penjaga:</strong> ${esc(murid.namaPenjaga)} (${esc(murid.noTelPenjaga)})<br><strong>Jumlah Mata Demerit:</strong> ${total}</p>
+      ${murid.namaPenjaga ? `<strong>Penjaga:</strong> ${esc(murid.namaPenjaga)}${murid.noTelPenjaga ? ' (' + esc(murid.noTelPenjaga) + ')' : ''}<br>` : ''}<strong>Jumlah Mata Demerit:</strong> ${total}</p>
       <table style="width:100%; border-collapse:collapse; font-size:12px; margin-top:12px;"><thead><tr style="background:#eee;">
         ${['Bil', 'Rujukan', 'Tarikh', 'Kesalahan', 'Keterangan', 'Mata', 'Status'].map(h => `<th style="${TD}">${h}</th>`).join('')}
       </tr></thead><tbody>${rows || `<tr><td colspan="7" style="text-align:center; padding:10px;">Tiada rekod kesalahan disiplin.</td></tr>`}</tbody></table>`);
@@ -1871,9 +1871,6 @@ window.EDScene = (function () {
             <div class="form-group"><input type="text" id="sKp" placeholder="NO. KP (12 DIGIT)" inputmode="numeric" maxlength="14" required></div>
             <div class="form-group"><select id="sJantina"><option value="">JANTINA: AUTO DARI NO. KP</option><option value="LELAKI">1) LELAKI</option><option value="PEREMPUAN">2) PEREMPUAN</option></select></div>
             <div class="form-group"><select id="sKelas" required><option value="">-- PILIH KELAS --</option>${classOpts}</select></div>
-            <div class="form-group"><input type="text" id="sPenjaga" placeholder="NAMA PENJAGA" maxlength="100" required></div>
-            <div class="form-group"><input type="text" id="sTel" placeholder="NO. TEL PENJAGA" maxlength="20" required></div>
-            <div class="form-group"><input type="text" id="sAlamat" placeholder="ALAMAT RUMAH" maxlength="250" required></div>
             <button type="submit" class="btn btn-primary btn-sm">Daftar Murid</button>
           </form>
         </div>
@@ -1881,9 +1878,9 @@ window.EDScene = (function () {
 
       <div class="card">
         <div class="card-title">Import Murid Pukal (Salin dari Excel / CSV)</div>
-        <p class="muted small" style="margin-bottom:8px;">Satu murid setiap baris, lajur: <code>NAMA, NO. KP, JANTINA, KELAS, NAMA PENJAGA, NO. TEL PENJAGA, ALAMAT</code> (dipisah koma atau tab). Jantina: <code>L</code>/<code>P</code> atau <code>LELAKI</code>/<code>PEREMPUAN</code>; kosongkan untuk ditentukan automatik daripada digit akhir No. KP. Kelas mesti sudah wujud. Maksimum 500 baris. Semua teks ditukar kepada HURUF BESAR.</p>
+        <p class="muted small" style="margin-bottom:8px;">Satu murid setiap baris, lajur: <code>NAMA, NO. KP, JANTINA, KELAS</code> (dipisah koma atau tab). Jantina: <code>L</code>/<code>P</code> atau <code>LELAKI</code>/<code>PEREMPUAN</code>; kosongkan untuk ditentukan automatik daripada digit akhir No. KP. Kelas mesti sudah wujud. Maksimum 500 baris. Semua teks ditukar kepada HURUF BESAR.</p>
         <form data-form="importStudents">
-          <div class="form-group"><textarea id="impText" rows="6" placeholder="AHMAD BIN ALI, 100101101234, L, 4 AMANAH, ALI BIN ABU, 012-3456789, NO 1 JALAN 2" required></textarea></div>
+          <div class="form-group"><textarea id="impText" rows="6" placeholder="AHMAD BIN ALI, 100101101234, L, 4 AMANAH" required></textarea></div>
           <button type="submit" class="btn btn-primary btn-sm" id="btnImport"><i class="fa-solid fa-file-import"></i> Import</button>
         </form>
         <div id="impResult" class="small" style="margin-top:10px; color:var(--danger); white-space:pre-line;"></div>
@@ -1906,7 +1903,7 @@ window.EDScene = (function () {
     return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
       const parts = line.indexOf('\t') >= 0 ? line.split('\t') : line.split(',');
       const f = parts.map(x => x.trim());
-      return { nama: f[0], noKp: f[1], jantina: f[2], kelas: f[3], namaPenjaga: f[4], noTelPenjaga: f[5], alamat: f.slice(6).join(', ') };
+      return { nama: f[0], noKp: f[1], jantina: f[2], kelas: f[3] };
     }).filter(r => String(r.nama).toLowerCase() !== 'nama');
   }
 
@@ -1943,7 +1940,7 @@ window.EDScene = (function () {
             <input type="text" id="masterSearch" placeholder="Cari nama / No. KP..." style="width:210px;">
             <select id="masterClass" style="width:150px;"><option value="">Semua Kelas</option>${classOpts}</select>
           </div></div>
-        <div class="table-wrap"><table><thead><tr><th>Nama</th><th>No. KP</th><th>Jantina</th><th>Kelas</th><th>Penjaga</th><th>No. Tel</th><th>Tindakan</th></tr></thead>
+        <div class="table-wrap"><table><thead><tr><th>Nama</th><th>No. KP</th><th>Jantina</th><th>Kelas</th><th>Tindakan</th></tr></thead>
           <tbody id="masterStudentBody"></tbody></table></div>
         <div class="muted small" id="masterCount" style="margin-top:10px;"></div>
       </div>
@@ -1963,16 +1960,15 @@ window.EDScene = (function () {
       (!q || String(s.nama).toLowerCase().includes(q) || String(s.noKp).includes(q)));
     const shown = all.slice(0, 50);
     $('masterStudentBody').innerHTML = shown.map(s => `<tr><td><strong>${esc(s.nama)}</strong></td><td>${esc(s.noKp)}</td><td>${esc(s.jantina || '')}</td><td>${esc(s.kelas)}</td>
-      <td>${esc(s.namaPenjaga)}</td><td>${esc(s.noTelPenjaga)}</td><td style="white-space:nowrap;">${rowBtns('student', s.id)}</td></tr>`).join('')
-      || '<tr><td colspan="7" style="text-align:center;">Tiada murid ditemui.</td></tr>';
+      <td style="white-space:nowrap;">${rowBtns('student', s.id)}</td></tr>`).join('')
+      || '<tr><td colspan="5" style="text-align:center;">Tiada murid ditemui.</td></tr>';
     $('masterCount').textContent = `Memaparkan ${shown.length} daripada ${all.length} murid.` + (all.length > 50 ? ' Gunakan carian untuk menapis.' : '');
   }
 
   const EDIT_DEFS = {
     student: { title: 'Edit Murid', update: 'updateStudent', del: 'deleteStudent', list: () => state.data.students,
       confirm: 'Padam murid ini? Tindakan ini tidak boleh diundur.',
-      fields: [['nama', 'Nama Murid', 'text'], ['noKp', 'No. KP (12 digit)', 'text'], ['jantina', 'Jantina', 'jantina'], ['kelas', 'Kelas', 'class'],
-               ['namaPenjaga', 'Nama Penjaga', 'text'], ['noTelPenjaga', 'No. Tel Penjaga', 'text'], ['alamat', 'Alamat', 'text']] },
+      fields: [['nama', 'Nama Murid', 'text'], ['noKp', 'No. KP (12 digit)', 'text'], ['jantina', 'Jantina', 'jantina'], ['kelas', 'Kelas', 'class']] },
     class: { title: 'Edit Kelas', update: 'updateClass', del: 'deleteClass', list: () => state.data.classes,
       confirm: 'Padam kelas ini?',
       fields: [['namaKelas', 'Nama Kelas', 'text'], ['tingkatan', 'Tingkatan', 'text'], ['guruKelas', 'Guru Kelas', 'text']] },
@@ -2196,8 +2192,7 @@ window.EDScene = (function () {
     addCategory: f => adminCall('addCategory', {
       kod: $('catKod').value, namaKesalahan: $('catNama').value, tahap: $('catTahap').value, mataDemerit: $('catMata').value }, f.querySelector('button[type=submit]')),
     addStudent: f => adminCall('addStudent', {
-      nama: $('sNama').value, noKp: $('sKp').value, jantina: $('sJantina').value, kelas: $('sKelas').value, namaPenjaga: $('sPenjaga').value,
-      noTelPenjaga: $('sTel').value, alamat: $('sAlamat').value }, f.querySelector('button[type=submit]')),
+      nama: $('sNama').value, noKp: $('sKp').value, jantina: $('sJantina').value, kelas: $('sKelas').value }, f.querySelector('button[type=submit]')),
     importStudents: async f => {
       const rows = parseImport($('impText').value);
       if (!rows.length) return toast('Tiada baris data sah.', 'error');
