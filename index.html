@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f766e">
-  <meta name="description" content="Sistem pengurusan disiplin murid KAFA Raudhatul Jannah">
+  <meta name="description" content="Sistem pengurusan disiplin murid KAFA">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,12 +13,12 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <title>e-Disiplin KAFA Raudhatul Jannah</title>
+  <title>e-Disiplin KAFA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css" integrity="sha384-/o6I2CkkWC//PSjvWC/eYN7l3xM3tJm8ZzVkCOfp//W05QcE3mlGskpoHB6XqI+B" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
   <style>
   :root {
     --primary: #1e3a8a;
@@ -363,6 +363,31 @@
   .pw-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; font-size: 11.5px; }
   .pw-list li.ok { color: #15803d; } .pw-list li.no { color: #94a3b8; }
   .pw-list i { width: 14px; }
+
+  /* Surat: dua tandatangan, akuan murid & penjaga; draf boleh diedit */
+  .letter-sheet { border: 1px dashed var(--border); border-radius: 8px; padding: 16px; font-family: 'Times New Roman', Times, serif; overflow-x: auto; background: #fff; color: #000; }
+  .letter-sheet * { font-family: 'Times New Roman', Times, serif; }
+  :is(#printArea, .letter-sheet) .lh { display: flex; align-items: center; gap: 14px; border-bottom: 3px double #000; padding-bottom: 6px; margin-bottom: 8px; }
+  :is(#printArea, .letter-sheet) .lh img { width: auto; height: 68px; }
+  :is(#printArea, .letter-sheet) .lh-text { flex: 1; text-align: center; }
+  :is(#printArea, .letter-sheet) .meta { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  :is(#printArea, .letter-sheet) .addr { margin-bottom: 6px; text-transform: uppercase; }
+  :is(#printArea, .letter-sheet) .perkara { font-weight: bold; text-transform: uppercase; text-decoration: underline; margin: 6px 0; }
+  :is(#printArea, .letter-sheet) .para { display: flex; gap: 10px; margin-bottom: 4px; text-align: justify; }
+  :is(#printArea, .letter-sheet) table.kes { margin: 2px 0 6px 32px; width: auto; font-size: inherit; }
+  :is(#printArea, .letter-sheet) table.kes td { border: none; padding: 0 8px 0 0; vertical-align: top; white-space: normal; }
+  :is(#printArea, .letter-sheet) .sign { display: flex; gap: 20px; margin-top: 8px; page-break-inside: avoid; break-inside: avoid; }
+  :is(#printArea, .letter-sheet) .sign > div { flex: 1; font-size: 10.5pt; }
+  :is(#printArea, .letter-sheet) .sign .line { height: 38px; border-bottom: 1px dotted #000; margin-bottom: 3px; }
+  :is(#printArea, .letter-sheet) .sign .box { border: 1px solid #000; padding: 6px 8px; }
+  :is(#printArea, .letter-sheet) .foot-note { margin-top: 8px; font-size: 8.5pt; text-align: center; border-top: 1px solid #000; padding-top: 3px; }
+  @media print {
+    #printArea { font-size: 11pt; line-height: 1.3; }
+    #printArea .sign .line { height: 34px; }
+    /* Sembunyikan aplikasi sepenuhnya supaya tiada halaman kosong tambahan */
+    #appShell, #loginScreen, #toastBox, .modal-backdrop { display: none !important; }
+    #printArea { position: static; }
+  }
 </style>
 
 </head>
@@ -378,7 +403,7 @@
   <div class="login-wrap">
     <section class="hero-copy">
       <div class="bismillah" lang="ar" dir="rtl">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
-      <h1 class="hero-title"><span class="t1">e-Disiplin</span><span class="t2">KAFA Raudhatul Jannah</span></h1>
+      <h1 class="hero-title"><span class="t1">e-Disiplin</span><span class="t2 school-name">KAFA</span></h1>
       <p class="hero-sub">Sistem pengurusan sahsiah &amp; rekod disiplin murid yang kemas, selamat dan mudah.</p>
       <ul class="hero-chips">
         <li><i class="fa-solid fa-file-circle-plus"></i> Laporan Kes</li>
@@ -390,10 +415,10 @@
 
     <section class="login-box" aria-label="Log masuk atau daftar akaun">
       <div class="login-logo-wrap">
-        <img id="loginLogoImg" class="login-logo-img" alt="Logo KAFA Raudhatul Jannah" hidden>
+        <img id="loginLogoImg" class="login-logo-img" alt="Logo sekolah" hidden>
         <div id="loginLogoIcon" class="login-logo"><i class="fa-solid fa-shield-halved"></i></div>
       </div>
-      <h2 class="login-title">e-Disiplin <span>KAFA Raudhatul Jannah</span></h2>
+      <h2 class="login-title">e-Disiplin <span class="school-name">KAFA</span></h2>
 
       <div class="auth-tabs" role="tablist">
         <button type="button" class="auth-tab active" data-act="auth-tab" data-tab="login" role="tab">Log Masuk</button>
@@ -464,7 +489,7 @@
       <a href="#" data-act="legal" data-doc="hakcipta">Hak Cipta</a><span>•</span>
       <a href="#" data-act="legal" data-doc="versi">Versi <span class="app-ver"></span></a>
     </div>
-    <div class="footer-copy">&copy; <span class="app-year"></span> e-Disiplin KAFA Raudhatul Jannah. Hak cipta terpelihara. Dilindungi di bawah PDPA 2010.</div>
+    <div class="footer-copy">&copy; <span class="app-year"></span> e-Disiplin <span class="school-name">KAFA</span>. Hak cipta terpelihara. Dilindungi di bawah PDPA 2010.</div>
   </footer>
 </div>
 
@@ -476,7 +501,7 @@
       <i id="sideLogoIcon" class="fa-solid fa-shield-halved fa-xl" style="color:#5eead4;"></i>
       <div>
         <div style="font-weight:800; font-size:15px; letter-spacing:.3px;">e-DISIPLIN</div>
-        <div style="font-size:11px; color:#94a3b8;" id="sideSchoolYear">KAFA RAUDHATUL JANNAH</div>
+        <div style="font-size:11px; color:#94a3b8;" id="sideSchoolYear">KAFA</div>
       </div>
     </div>
     <nav class="sidebar-nav" id="navMenu"></nav>
@@ -508,7 +533,7 @@
         <a href="#" data-act="legal" data-doc="hakcipta">Hak Cipta</a><span>•</span>
         <a href="#" data-act="legal" data-doc="versi">Versi <span class="app-ver"></span></a>
       </div>
-      <div class="footer-copy">&copy; <span class="app-year"></span> e-Disiplin KAFA Raudhatul Jannah. Hak cipta terpelihara.</div>
+      <div class="footer-copy">&copy; <span class="app-year"></span> e-Disiplin <span class="school-name">KAFA</span>. Hak cipta terpelihara.</div>
     </footer>
   </main>
 </div>
@@ -522,6 +547,7 @@
     </div>
     <div id="modalCaseSummary" class="summary-box"></div>
     <div id="modalProofBtn" style="margin-bottom:14px;"></div>
+    <div id="caseAdmin" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;"></div>
 
     <div id="actionFormWrap">
       <form data-form="action">
@@ -664,7 +690,7 @@ window.EDISIPLIN_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS8AAAF8C
  */
 window.EDLegal = (function () {
   'use strict';
-  const APP = { nama: 'e-Disiplin KAFA Raudhatul Jannah', versi: '3.0.1', tahun: new Date().getFullYear() };
+  const APP = { nama: 'e-Disiplin KAFA', versi: '3.1.0', tahun: new Date().getFullYear() };
   const esc = v => String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function contact(s) {
@@ -676,7 +702,7 @@ window.EDLegal = (function () {
   }
 
   function privasiBM(s) {
-    const nama = esc((s && s.namaSekolah) || 'KAFA RAUDHATUL JANNAH');
+    const nama = esc((s && s.namaSekolah) || 'KAFA');
     return `
     <h4>1. Pengenalan</h4>
     <p>${nama} ("<b>KAFA</b>") menggunakan sistem ${esc(APP.nama)} untuk merekod dan mengurus disiplin murid. Notis ini dikeluarkan menurut
@@ -699,7 +725,7 @@ window.EDLegal = (function () {
     <h4>8. Keselamatan</h4>
     <p>Akses berasaskan peranan, kata laluan ter-hash, sesi tamat automatik, log audit, fail bukti disimpan peribadi dan hanya boleh dilihat melalui sistem oleh pengguna yang berhak.</p>
     <h4>9. Penyimpanan</h4>
-    <p>Data disimpan selama diperlukan untuk tujuan di atas. Rekod kes yang telah selesai boleh <b>diarkibkan</b> ke fail berasingan yang hanya boleh diakses oleh Admin.</p>
+    <p>Data disimpan selama diperlukan untuk tujuan di atas. Rekod kes yang telah selesai boleh <b>diarkibkan</b> ke fail berasingan; ringkasan setiap rekod (termasuk mata demerit) dikekalkan dalam sistem untuk pegawai yang diberi kuasa.</p>
     <h4>10. Hak anda</h4>
     <p>Anda berhak meminta akses kepada, pembetulan, atau (tertakluk kepada undang-undang) menarik balik persetujuan terhadap data peribadi anda atau anak/jagaan anda, dan mengemukakan aduan berkaitan pemprosesan data. Hubungi: ${contact(s)}.</p>
     <h4>11. Pindaan notis</h4>
@@ -707,7 +733,7 @@ window.EDLegal = (function () {
   }
 
   function privasiEN(s) {
-    const nama = esc((s && s.namaSekolah) || 'KAFA RAUDHATUL JANNAH');
+    const nama = esc((s && s.namaSekolah) || 'KAFA');
     return `
     <h4>1. Introduction</h4>
     <p>${nama} ("<b>KAFA</b>") uses ${esc(APP.nama)} to record and manage student discipline. This notice is issued under the
@@ -730,7 +756,7 @@ window.EDLegal = (function () {
     <h4>8. Security</h4>
     <p>Role-based access, hashed passwords, automatic session expiry, audit logs, and private evidence files viewable only through the system by authorised users.</p>
     <h4>9. Retention</h4>
-    <p>Data is kept for as long as necessary for the purposes above. Closed cases may be <b>archived</b> to a separate file accessible only by Admin.</p>
+    <p>Data is kept for as long as necessary for the purposes above. Closed cases may be <b>archived</b> to a separate file; a summary of each archived record (including demerit points) is retained in the system for authorised staff.</p>
     <h4>10. Your rights</h4>
     <p>You may request access to, correction of, or (subject to law) withdraw consent regarding your or your child's personal data, and lodge complaints about data processing. Contact: ${contact(s)}.</p>
     <h4>11. Changes</h4>
@@ -771,10 +797,10 @@ window.EDLegal = (function () {
     ].join('');
   }
 
-  function hakcipta() {
+  function hakcipta(s) {
     return `
     <p>&copy; ${APP.tahun} <b>${esc(APP.nama)}</b>. Hak cipta terpelihara.</p>
-    <p>Sistem, reka bentuk dan kandungan dalam aplikasi ini adalah untuk kegunaan dalaman KAFA Raudhatul Jannah. Dilarang menyalin, mengedar atau mengubah suai tanpa kebenaran bertulis.</p>
+    <p>Sistem, reka bentuk dan kandungan dalam aplikasi ini adalah untuk kegunaan dalaman ${esc((s && s.namaSekolah) || 'KAFA')}. Dilarang menyalin, mengedar atau mengubah suai tanpa kebenaran bertulis.</p>
     <h4>Pengiktirafan perisian pihak ketiga</h4>
     <ul>
       <li><b>Google Apps Script, Sheets &amp; Drive</b> &ndash; Google LLC.</li>
@@ -790,6 +816,7 @@ window.EDLegal = (function () {
     <p><b>${esc(APP.nama)}</b> &ndash; Versi <b>${APP.versi}</b></p>
     <h4>Sejarah versi</h4>
     <ul>
+      <li><b>3.1.0</b> &ndash; Betulkan/batalkan kes, maklumat penjaga &amp; kebenaran PDPA, naik kelas pukal, tandatangan Guru Disiplin &amp; GPK Hal Ehwal Murid, akuan murid, butang edit &amp; padam, rekod arkib dikira dalam laporan, tetapan untuk sekolah lain, pengukuhan keselamatan.</li>
       <li><b>3.0.1</b> &ndash; Admin boleh memadam akaun pengguna; kod pendaftaran dijana automatik.</li>
       <li><b>3.0.0</b> &ndash; Halaman hadapan baharu (3D), pendaftaran sendiri dengan kelulusan Admin, jantina, input HURUF BESAR, arkib &amp; reset, aplikasi telefon (PWA), format surat rasmi baharu, Dasar Privasi PDPA.</li>
       <li><b>2.2.0</b> &ndash; Sokongan GitHub Pages.</li>
@@ -924,7 +951,7 @@ window.EDScene = (function () {
 
       // Kad kes mengorbit
       const defs = [
-        ['RJ-2026-0001', 'KES BARU', '#ef4444'], ['DALAM TINDAKAN', 'STATUS KES', '#f59e0b'], ['SELESAI', 'STATUS KES', '#22c55e'],
+        ['KES-2026-0001', 'KES BARU', '#ef4444'], ['DALAM TINDAKAN', 'STATUS KES', '#f59e0b'], ['SELESAI', 'STATUS KES', '#22c55e'],
         ['SURAT AMARAN', 'DOKUMEN', '#38bdf8'], ['KAUNSELING', 'BIMBINGAN', '#a78bfa'], ['AUDIT LOG', 'KESELAMATAN', '#2dd4bf']
       ].slice(0, compact ? 4 : 6);
       const orbit = new T.Group();
@@ -1044,10 +1071,7 @@ window.EDScene = (function () {
     data: { cases: [], actions: [], students: [], classes: [], categories: [], users: [], audit: [], settings: {} }
   };
   const TAB_TITLES = {};
-  const JENIS_TINDAKAN = [
-    'Pengesahan Kes & Siasatan', 'Amaran Lisan & Kaunseling', 'Surat Amaran Pertama', 'Surat Amaran Kedua',
-    'Panggilan Ibu Bapa / Penjaga', 'Tindakan Rotan / Gantung Sekolah', 'Kes Selesai & Ditutup'
-  ];
+  const jenisTindakan = () => String((state.data.settings || {}).jenisTindakan || '').split('\n').filter(Boolean);
   const MAX_FILE = 4 * 1024 * 1024;
   const VERSION = (window.EDLegal && window.EDLegal.APP.versi) || '3.0.1';
 
@@ -1061,10 +1085,18 @@ window.EDScene = (function () {
     set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* abaikan */ } },
     del(k) { try { sessionStorage.removeItem(k); } catch (e) { /* abaikan */ } }
   };
-  const statusClass = s => s === 'Baharu' ? 'baharu' : s === 'Selesai' ? 'selesai' : 'tindakan';
+  const statusClass = s => s === 'Dibatalkan' ? 'off' : s === 'Baharu' ? 'baharu' : s === 'Selesai' ? 'selesai' : 'tindakan';
   const tahapClass = t => ({ Ringan: 'ringan', Sederhana: 'sederhana', Berat: 'berat' }[t] || 'ringan');
   const canManage = () => state.user && (state.user.role === 'Admin' || state.user.role === 'Unit Disiplin');
   const findCase = ref => state.data.cases.find(c => c.noRujukan === ref);
+  const activeCases = () => state.data.cases.filter(c => c.status !== 'Dibatalkan');
+  /** Kes aktif + ringkasan kes yang telah diarkibkan (untuk laporan & demerit). */
+  const reportCases = () => activeCases().concat(state.history || []);
+  const activeStudents = () => state.data.students.filter(s => s.status !== 'Tamat');
+  const schoolName = () => (state.data.settings || {}).namaSekolah || (state.pub || {}).namaSekolah || 'KAFA';
+  const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* abaikan */ } };
+  const deviceKey = u => 'edisiplin_dev_' + String(u || '').trim().toUpperCase();
 
   function toast(msg, type, ms) {
     const el = document.createElement('div');
@@ -1129,9 +1161,17 @@ window.EDScene = (function () {
 
   function startLoginScene() { if (window.EDScene) window.EDScene.start($('heroScene'), { mode: 'login' }); }
 
+  const validImg = v => /^data:image\/(png|jpe?g|webp|svg\+xml);base64,[A-Za-z0-9+\/=]+$/.test(v || '');
+  const logoData = () => [(state.data.settings || {}).logo, (state.pub || {}).logo, window.EDISIPLIN_LOGO].find(validImg) || '';
+  function applyBranding() {
+    document.querySelectorAll('.school-name').forEach(n => { n.textContent = schoolName(); });
+    document.title = 'e-Disiplin ' + schoolName();
+    applyLogo();
+  }
+
   function applyLogo() {
-    const src = window.EDISIPLIN_LOGO || '';
-    const okSrc = /^data:image\/(png|jpe?g|webp|svg\+xml);base64,[A-Za-z0-9+\/=]+$/.test(src);
+    const src = logoData();
+    const okSrc = !!src;
     [['loginLogoImg', 'loginLogoIcon'], ['sideLogoImg', 'sideLogoIcon']].forEach(pair => {
       const img = $(pair[0]), icon = $(pair[1]);
       if (okSrc) { img.src = src; img.hidden = false; icon.hidden = true; } else { img.hidden = true; icon.hidden = false; }
@@ -1139,7 +1179,8 @@ window.EDScene = (function () {
   }
 
   function forceLogout(msg) {
-    state.token = null; state.user = null; state.forcePw = false;
+    state.token = null; state.user = null; state.forcePw = false; state.history = null;
+    state.data = { cases: [], actions: [], students: [], classes: [], categories: [], users: [], audit: [], settings: {} };
     store.del('edisiplin_token');
     if (window.EDScene) window.EDScene.stop();
     closeAllModals();
@@ -1169,6 +1210,7 @@ window.EDScene = (function () {
     const res = await api('publicInfo');
     if (!res.ok) { $('srKodWrap').hidden = false; return; }
     state.pub = res;
+    applyBranding();
     $('srKodWrap').hidden = false;
     $('srKod').required = !!res.kodDiperlukan;
     const closed = !res.pendaftaranTerbuka;
@@ -1180,14 +1222,16 @@ window.EDScene = (function () {
     showLoginError('');
     const btn = $('btnLogin');
     const res = await busy(btn, 'Mengesahkan...', () => api('login', {
-      username: $('loginUser').value.trim(), password: $('loginPass').value
+      username: $('loginUser').value.trim(), password: $('loginPass').value,
+      deviceToken: lsGet(deviceKey($('loginUser').value))
     }));
     if (!res.ok) return showLoginError(res.msg);
     $('loginPass').value = '';
     state.token = res.token;
     state.user = res.user;
     store.set('edisiplin_token', res.token);
-    initApp(res.mustChange);
+    if (res.deviceToken) lsSet(deviceKey(res.user.username), res.deviceToken);
+    initApp(res.mustChange, res.data);
   }
 
   async function handleSelfRegister() {
@@ -1220,11 +1264,11 @@ window.EDScene = (function () {
     const res = await api('me');
     if (!res.ok) { state.token = null; store.del('edisiplin_token'); return false; }
     state.user = res.user;
-    initApp(res.mustChange);
+    initApp(res.mustChange, res.data);
     return true;
   }
 
-  function initApp(mustChange) {
+  function initApp(mustChange, data) {
     if (window.EDScene) window.EDScene.stop();
     $('loginScreen').style.display = 'none';
     $('appShell').style.display = 'flex';
@@ -1233,7 +1277,10 @@ window.EDScene = (function () {
     state.tab = 'dashboard';
     buildSidebar();
     $('pageTitle').textContent = TAB_TITLES.dashboard;
-    refreshData();
+    // Guna data yang sudah dihantar bersama respons log masuk (elak muat dua kali)
+    if (data && data.ok) applyData(data);
+    else if (!mustChange) refreshData();
+    else $('pageContainer').innerHTML = '';
     if (mustChange) openPassword(true);
   }
 
@@ -1268,7 +1315,13 @@ window.EDScene = (function () {
     $('pageContainer').innerHTML = '<div class="card"><i class="fa-solid fa-spinner fa-spin"></i> Memuatkan data sistem...</div>';
     const res = await api('loadAllData');
     if (!res.ok) { if (!res.silent) toast(res.msg, 'error'); return; }
+    applyData(res);
+  }
+
+  function applyData(res) {
     state.data = res;
+    state.history = null;
+    applyBranding();
     $('sideSchoolYear').textContent = 'Sesi Akademik ' + (res.settings.tahunAkademik || '');
     renderPage();
   }
@@ -1288,9 +1341,9 @@ window.EDScene = (function () {
   function safeUrl(u) { return /^https:\/\/(docs|drive)\.google\.com\//.test(String(u)) ? String(u) : ''; }
 
   function renderDashboard() {
-    const cs = state.data.cases;
+    const cs = activeCases();
     const n = s => cs.filter(c => c.status === s).length;
-    const rows = cs.slice(0, 6).map(c => `
+    const rows = state.data.cases.slice(0, 6).map(c => `
       <tr>
         <td><strong>${esc(c.noRujukan)}</strong></td>
         <td>${esc(c.tarikh)}</td>
@@ -1312,7 +1365,7 @@ window.EDScene = (function () {
         <div class="dash-hero-copy">
           <small>${esc(today)}</small>
           <h2>Assalamualaikum, ${esc(state.user.nama)}</h2>
-          <p>${esc(state.user.role)} • ${esc(state.data.settings.namaSekolah || 'KAFA RAUDHATUL JANNAH')}<br>Sistem e-Disiplin membantu anda merekod, menindak dan menjejak kes disiplin murid dengan kemas dan selamat.</p>
+          <p>${esc(state.user.role)} • ${esc(schoolName())}<br>Sistem e-Disiplin membantu anda merekod, menindak dan menjejak kes disiplin murid dengan kemas dan selamat.</p>
         </div>
       </div>`;
 
@@ -1337,7 +1390,8 @@ window.EDScene = (function () {
       const arcs = (state.data.archives || []).map(a => {
         const u = safeUrl(a.url);
         return `<tr><td>${esc(a.tarikh)}</td><td>${esc(a.jenis)}</td><td>${esc(a.bilKes)} kes / ${esc(a.bilTindakan)} tindakan${Number(a.bilAudit) ? ' / ' + esc(a.bilAudit) + ' audit' : ''}</td><td>${esc(a.oleh)}</td>
-          <td>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Buka fail <i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : '-'}</td></tr>`;
+          <td>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Buka fail <i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : '-'}</td>
+          <td><button class="btn btn-outline btn-sm" style="color:var(--danger);" data-act="delete-archive" data-id="${esc(a.id)}"><i class="fa-solid fa-trash"></i> Padam</button></td></tr>`;
       }).join('');
       admin = pendHtml + `
         <div class="card">
@@ -1350,7 +1404,7 @@ window.EDScene = (function () {
           </div>
           <div class="meter ${cls}"><i style="width:${load}%"></i></div>
           <div class="muted small">${esc(advice)} (Anggaran guna ruang Sheet: ${esc(st.peratus)}% daripada had Google.)</div>
-          ${arcs ? `<div class="table-wrap" style="margin-top:12px;"><table><thead><tr><th>Tarikh</th><th>Jenis</th><th>Rekod</th><th>Oleh</th><th>Fail</th></tr></thead><tbody>${arcs}</tbody></table></div>` : ''}
+          ${arcs ? `<div class="table-wrap" style="margin-top:12px;"><table><thead><tr><th>Tarikh</th><th>Jenis</th><th>Rekod</th><th>Oleh</th><th>Fail</th><th></th></tr></thead><tbody>${arcs}</tbody></table></div>` : ''}
         </div>`;
     }
 
@@ -1413,7 +1467,7 @@ window.EDScene = (function () {
 
   function filterStudentsByClass() {
     const kelas = $('regKelas').value;
-    const list = state.data.students.filter(s => s.kelas === kelas);
+    const list = activeStudents().filter(s => s.kelas === kelas);
     $('regMurid').innerHTML = list.length
       ? list.map(s => `<option value="${esc(s.id)}">${esc(s.nama)}</option>`).join('')
       : '<option value="">Tiada murid didaftarkan dalam kelas ini</option>';
@@ -1450,6 +1504,9 @@ window.EDScene = (function () {
         try { payload.fileData = await readFileAsDataUrl(file); payload.fileName = file.name; }
         catch (e) { return toast(e.message, 'error'); }
       }
+      const m = state.data.students.find(x => x.id === payload.idMurid);
+      if (canManage() && m && m.persetujuan !== 'Ya' && $('regTahap').value === 'Berat' &&
+          !confirm('Kebenaran PDPA penjaga bagi murid ini belum direkodkan, dan kes ini tahap BERAT. Teruskan?')) return;
       const res = await api('createCase', payload);
       if (!res.ok) return res.silent || toast(res.msg, 'error');
       toast(res.msg, 'success');
@@ -1469,7 +1526,7 @@ window.EDScene = (function () {
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <input type="text" id="searchCase" placeholder="Cari No. Rujukan / Nama / Kelas..." style="width:230px;">
             <select id="filterStatus" style="width:160px;">
-              <option value="">Semua Status</option><option>Baharu</option><option>Dalam Tindakan</option><option>Selesai</option>
+              <option value="">Semua Status</option><option>Baharu</option><option>Dalam Tindakan</option><option>Selesai</option><option>Dibatalkan</option>
             </select>
           </div>
         </div>
@@ -1496,7 +1553,9 @@ window.EDScene = (function () {
         <td>${esc(c.pelaporNama)}</td>
         <td><span class="badge badge-${statusClass(c.status)}">${esc(c.status)}</span></td>
         <td><button class="btn ${canManage() ? 'btn-primary' : 'btn-outline'} btn-sm" data-act="open-case" data-ref="${esc(c.noRujukan)}">
-          <i class="fa-solid ${canManage() ? 'fa-gavel' : 'fa-eye'}"></i> ${canManage() ? 'Urus' : 'Butiran'}</button></td>
+          <i class="fa-solid ${canManage() ? 'fa-gavel' : 'fa-eye'}"></i> ${canManage() ? 'Urus' : 'Butiran'}</button>
+          ${canManage() && c.status !== 'Dibatalkan' ? `<button class="btn btn-outline btn-sm" data-act="edit-case" data-id="${esc(c.id)}"><i class="fa-solid fa-pen"></i> Edit</button>` : ''}
+          ${state.user.role === 'Admin' ? `<button class="btn btn-outline btn-sm" style="color:var(--danger);" data-act="delete-case" data-ref="${esc(c.noRujukan)}"><i class="fa-solid fa-trash"></i> Padam</button>` : ''}</td>
       </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;">Tiada rekod ditemui.</td></tr>';
     $('caseCount').textContent = `Memaparkan ${shown.length} daripada ${all.length} kes.`;
   }
@@ -1511,14 +1570,19 @@ window.EDScene = (function () {
     $('modalProofBtn').innerHTML = kes.buktiUrl
       ? `<button class="btn btn-outline btn-sm" data-act="view-proof" data-ref="${esc(kes.noRujukan)}"><i class="fa-solid fa-image"></i> Lihat Bukti</button>` : '';
 
-    $('actionFormWrap').hidden = !canManage();
-    $('actJenis').innerHTML = JENIS_TINDAKAN.map(j => `<option>${esc(j)}</option>`).join('');
+    const open = kes.status !== 'Dibatalkan';
+    $('actionFormWrap').hidden = !canManage() || !open;
+    $('caseAdmin').innerHTML = canManage() && open
+      ? `<button class="btn btn-outline btn-sm" data-act="edit-case" data-id="${esc(kes.id)}"><i class="fa-solid fa-pen"></i> Betulkan Kes</button>
+         <button class="btn btn-outline btn-sm" style="color:var(--danger);" data-act="cancel-case" data-ref="${esc(kes.noRujukan)}"><i class="fa-solid fa-ban"></i> Batalkan Kes</button>` : '';
+    $('actJenis').innerHTML = jenisTindakan().map(j => `<option>${esc(j)}</option>`).join('');
     $('actCatatan').value = '';
 
     const hist = state.data.actions.filter(a => a.noRujukan === ref);
     $('modalActionHistory').innerHTML = hist.length
       ? hist.map(h => `<div class="history-item"><strong>${esc(h.jenisTindakan)}</strong> (${esc(h.statusBaharu)}) —
-          <small>${esc(h.tarikhTindakan)} oleh ${esc(h.pegawaiNama)}</small><br>${esc(h.catatanSusulan)}</div>`).join('')
+          <small>${esc(h.tarikhTindakan)} oleh ${esc(h.pegawaiNama)}</small><br>${esc(h.catatanSusulan)}
+          ${canManage() ? `<div style="margin-top:6px;">${rowBtns('action', h.id)}</div>` : ''}</div>`).join('')
       : '<p class="muted" style="font-size:13px;">Belum ada tindakan direkodkan.</p>';
     $('caseModal').style.display = 'flex';
   }
@@ -1562,7 +1626,7 @@ window.EDScene = (function () {
 
   // ==================== 4. SURAT AUTOMATIK ====================
   function renderLetters() {
-    const opts = state.data.cases.map(c => `<option value="${esc(c.noRujukan)}">${esc(c.noRujukan)} - ${esc(c.namaMurid)} (${esc(c.kategori)})</option>`).join('');
+    const opts = activeCases().map(c => `<option value="${esc(c.noRujukan)}">${esc(c.noRujukan)} - ${esc(c.namaMurid)} (${esc(c.kategori)})</option>`).join('');
     $('pageContainer').innerHTML = `
       <div class="card">
         <div class="card-title">Penjana Surat Rasmi Disiplin Automatik</div>
@@ -1577,7 +1641,26 @@ window.EDScene = (function () {
           <div class="form-group"><label for="letterAppt">Tarikh & Masa Temujanji (Surat Panggilan)</label>
             <input type="datetime-local" id="letterAppt"></div>
         </div>
-        <button class="btn btn-primary" data-act="print-letter"><i class="fa-solid fa-print"></i> Jana & Cetak Surat (PDF)</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" data-act="print-letter"><i class="fa-solid fa-print"></i> Jana & Cetak Surat (PDF)</button>
+          <button class="btn btn-outline" data-act="draft-letter"><i class="fa-solid fa-pen-to-square"></i> Pratonton & Edit</button>
+        </div>
+      </div>
+      <div class="card" id="draftCard" hidden>
+        <div class="card-title"><span>Draf Surat (klik pada teks untuk mengedit)</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" data-act="print-draft"><i class="fa-solid fa-print"></i> Cetak Draf</button>
+            <button class="btn btn-danger btn-sm" data-act="delete-draft"><i class="fa-solid fa-trash"></i> Padam Draf</button>
+          </div></div>
+        <div id="letterDraft" class="letter-sheet" contenteditable="true" spellcheck="false"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Tandatangan &amp; Akuan Murid</div>
+        <div class="table-wrap"><table><thead><tr><th>Perkara</th><th>Kandungan</th><th>Tindakan</th></tr></thead><tbody>
+          ${LETTER_FIELDS.map(([k, label]) => `<tr><td>${label}</td><td>${esc(state.data.settings[k]) || '<span class="muted">(kosong)</span>'}</td>
+            <td style="white-space:nowrap;"><button class="btn btn-outline btn-sm" data-act="edit-letter" data-key="${k}"><i class="fa-solid fa-pen"></i> Edit</button>
+            <button class="btn btn-outline btn-sm" style="color:var(--danger);" data-act="delete-letter" data-key="${k}"><i class="fa-solid fa-trash"></i> Padam</button></td></tr>`).join('')}
+        </tbody></table></div>
       </div>`;
   }
 
@@ -1586,23 +1669,38 @@ window.EDScene = (function () {
     window.print();
   }
 
+  const LETTER_FIELDS = [['namaGuruDisiplin', 'Nama Guru Disiplin'], ['namaGpkHem', 'Nama GPK Hal Ehwal Murid'], ['akuanMurid', 'Teks Akuan Murid']];
+
   function fmtTarikh(iso) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso));
     return m ? m[3] + '/' + m[2] + '/' + m[1] : String(iso || '');
   }
 
   function printLetter() {
+    const html = buildLetter();
+    if (html) printHtml(html);
+  }
+  function draftLetter() {
+    const html = buildLetter();
+    if (!html) return;
+    $('letterDraft').innerHTML = html;
+    $('draftCard').hidden = false;
+    $('draftCard').scrollIntoView({ behavior: 'smooth' });
+  }
+  function deleteDraft() { $('letterDraft').innerHTML = ''; $('draftCard').hidden = true; }
+
+  function buildLetter() {
     const kes = findCase($('letterCase').value);
-    if (!kes) return toast('Sila pilih kes terlebih dahulu.', 'error');
+    if (!kes) return void toast('Sila pilih kes terlebih dahulu.', 'error');
     const type = $('letterType').value;
     const apptRaw = $('letterAppt').value;
-    if (type === 'PANGGILAN' && !apptRaw) return toast('Sila tetapkan tarikh & masa temujanji.', 'error');
+    if (type === 'PANGGILAN' && !apptRaw) return void toast('Sila tetapkan tarikh & masa temujanji.', 'error');
     const appt = apptRaw ? new Date(apptRaw).toLocaleString('ms-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
 
     const s = state.data.settings;
     const murid = state.data.students.find(x => x.id === kes.idMurid) || {};
     const penjaga = murid.namaPenjaga || 'IBU BAPA / PENJAGA';
-    const logoSrc = /^data:image\/(png|jpe?g|webp|svg\+xml);base64,/.test(window.EDISIPLIN_LOGO || '') ? window.EDISIPLIN_LOGO : '';
+    const logoSrc = logoData();
     const tarikhSurat = new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' });
     const anak = murid.jantina === 'LELAKI' ? 'anak lelaki' : murid.jantina === 'PEREMPUAN' ? 'anak perempuan' : 'anak';
     const nm = `<b>${esc(kes.namaMurid)}</b>`;
@@ -1638,12 +1736,13 @@ window.EDScene = (function () {
     }
 
     const contactLine = [s.telSekolah ? 'Tel: ' + esc(s.telSekolah) : '', s.emelSekolah ? 'E-mel: ' + esc(s.emelSekolah) : ''].filter(Boolean).join(' &nbsp;|&nbsp; ');
-    const guru = s.namaGuruDisiplin ? esc(s.namaGuruDisiplin) : '................................................';
+    const nama = v => v ? esc(v) : '........................................';
+    const sign = (who, title) => `<div><div class="line"></div><b>(${nama(who)})</b><br>${title}<br>${esc(schoolName())}</div>`;
 
-    printHtml(`
+    return `
       <div class="lh">
         ${logoSrc ? `<img src="${logoSrc}" alt="">` : ''}
-        <div class="lh-text"><h2>${esc(s.namaSekolah || 'KAFA RAUDHATUL JANNAH')}</h2>
+        <div class="lh-text"><h2>${esc(schoolName())}</h2>
           <p>${esc(s.alamatSekolah || '')}</p>${contactLine ? `<p>${contactLine}</p>` : ''}</div>
       </div>
       <div class="meta"><div>Ruj. Kami&nbsp;: ${esc(kes.noRujukan)}</div><div>Tarikh&nbsp;: ${esc(tarikhSurat)}</div></div>
@@ -1654,23 +1753,30 @@ window.EDScene = (function () {
       ${isi}
       <p style="margin-top:10px;">Sekian, terima kasih.</p>
       <p><b>WASSALAM.</b></p>
+      <p style="margin-top:8px;">Yang benar,</p>
       <div class="sign">
-        <div>
-          <p>Yang benar,</p>
+        ${sign(s.namaGuruDisiplin, 'GURU DISIPLIN')}
+        ${sign(s.namaGpkHem, 'GPK HAL EHWAL MURID')}
+      </div>
+      <div class="sign">
+        <div class="box">
+          <p><b>AKUAN MURID:</b></p>
+          <p>${esc(s.akuanMurid || '')}</p>
           <div class="line"></div>
-          <b>(${guru})</b><br>
-          GURU DISIPLIN &amp; KETUA GURU<br>${esc(s.namaSekolah || '')}
+          <b>(TANDATANGAN MURID)</b><br>
+          Nama : ${esc(kes.namaMurid)}<br>
+          Tarikh : ........................................
         </div>
         <div class="box">
           <p><b>DITERIMA OLEH:</b></p>
           <div class="line"></div>
           <b>(TANDATANGAN IBU BAPA / PENJAGA)</b><br>
-          Nama&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ..........................................<br>
-          No. K/P&nbsp;: ..........................................<br>
-          Tarikh&nbsp;&nbsp;&nbsp;: ..........................................
+          Nama : ........................................<br>
+          No. K/P : ........................................<br>
+          Tarikh : ........................................
         </div>
       </div>
-      <div class="foot-note">Surat ini dijana melalui sistem e-Disiplin KAFA Raudhatul Jannah. Maklumat dalam surat ini adalah SULIT.</div>`);
+      <div class="foot-note">Surat ini dijana melalui sistem e-Disiplin ${esc(schoolName())}. Maklumat dalam surat ini adalah SULIT.</div>`;
   }
 
   // ==================== 5. LAPORAN & STATISTIK ====================
@@ -1681,13 +1787,20 @@ window.EDScene = (function () {
     return cat ? Number(cat.mataDemerit) || 0 : 0;
   }
 
-  function renderReports() {
+  async function renderReports() {
+    if (!state.history) {
+      $('pageContainer').innerHTML = '<div class="card"><i class="fa-solid fa-spinner fa-spin"></i> Memuatkan rekod arkib...</div>';
+      const res = await api('reportData');
+      if (state.tab !== 'reports') return;
+      if (!res.ok) { if (!res.silent) toast(res.msg, 'error'); return; }
+      state.history = res.history;
+    }
     const d = state.data;
     const muridOpts = d.students.slice().sort((a, b) => a.nama.localeCompare(b.nama))
       .map(s => `<option value="${esc(s.id)}">${esc(s.nama)} (${esc(s.kelas)})</option>`).join('');
 
     const agg = {};
-    d.cases.forEach(c => {
+    reportCases().forEach(c => {
       const a = agg[c.idMurid] || (agg[c.idMurid] = { nama: c.namaMurid, kelas: c.kelas, kes: 0, mata: 0 });
       a.kes++; a.mata += demerit(c);
     });
@@ -1726,7 +1839,7 @@ window.EDScene = (function () {
   function renderCharts() {
     if (typeof Chart === 'undefined') return;
     const cat = {}, cls = {};
-    state.data.cases.forEach(c => { cat[c.kategori] = (cat[c.kategori] || 0) + 1; cls[c.kelas] = (cls[c.kelas] || 0) + 1; });
+    reportCases().forEach(c => { cat[c.kategori] = (cat[c.kategori] || 0) + 1; cls[c.kelas] = (cls[c.kelas] || 0) + 1; });
     state.charts.push(new Chart($('chartCategory'), {
       type: 'doughnut',
       data: { labels: Object.keys(cat), datasets: [{ data: Object.values(cat), backgroundColor: ['#1e3a8a', '#3b82f6', '#f59e0b', '#dc2626', '#10b981', '#6366f1', '#14b8a6', '#a855f7'] }] }
@@ -1739,7 +1852,7 @@ window.EDScene = (function () {
     const sj = {};
     state.data.students.forEach(x => { sj[x.id] = x.jantina; });
     const g = { LELAKI: 0, PEREMPUAN: 0, 'TIDAK DIKETAHUI': 0 };
-    state.data.cases.forEach(c => { g[sj[c.idMurid] || 'TIDAK DIKETAHUI']++; });
+    reportCases().forEach(c => { g[sj[c.idMurid] || 'TIDAK DIKETAHUI']++; });
     state.charts.push(new Chart($('chartGender'), {
       type: 'pie', data: { labels: Object.keys(g), datasets: [{ data: Object.values(g), backgroundColor: ['#0f766e', '#f59e0b', '#94a3b8'] }] }
     }));
@@ -1750,7 +1863,7 @@ window.EDScene = (function () {
   function printSummary() {
     const period = $('repPeriod').value;
     const todayStr = localDate(new Date());
-    const list = state.data.cases.filter(c =>
+    const list = reportCases().filter(c =>
       period === 'TODAY' ? c.tarikh === todayStr : period === 'MONTH' ? String(c.tarikh).startsWith(todayStr.slice(0, 7)) : true);
     const label = { ALL: 'KESELURUHAN', MONTH: 'BULAN SEMASA', TODAY: 'HARI INI' }[period];
     const rows = list.map((c, i) => `<tr><td style="${TD}">${i + 1}</td><td style="${TD}">${esc(c.noRujukan)}</td><td style="${TD}">${esc(c.tarikh)}</td>
@@ -1767,7 +1880,7 @@ window.EDScene = (function () {
   function printStudent() {
     const murid = state.data.students.find(s => s.id === $('repStudent').value);
     if (!murid) return toast('Sila pilih murid.', 'error');
-    const list = state.data.cases.filter(c => c.idMurid === murid.id);
+    const list = reportCases().filter(c => c.idMurid === murid.id);
     const total = list.reduce((t, c) => t + demerit(c), 0);
     const rows = list.map((c, i) => `<tr><td style="${TD}">${i + 1}</td><td style="${TD}">${esc(c.noRujukan)}</td><td style="${TD}">${esc(c.tarikh)}</td>
       <td style="${TD}">${esc(c.kategori)} (${esc(c.tahap)})</td><td style="${TD}">${esc(c.huraian)}</td><td style="${TD}">${demerit(c)}</td><td style="${TD}">${esc(c.status)}</td></tr>`).join('');
@@ -1810,15 +1923,19 @@ window.EDScene = (function () {
           <div class="form-grid">
             <div class="form-group"><label>Nama Sekolah</label><input type="text" id="setNamaSekolah" value="${esc(s.namaSekolah)}" maxlength="150" required></div>
             <div class="form-group"><label>Tahun Akademik Semasa</label><input type="number" id="setTahun" value="${esc(s.tahunAkademik)}" min="2000" max="2999" required></div>
-            <div class="form-group"><label>Nama Guru Disiplin &amp; Ketua Guru (untuk tandatangan surat)</label><input type="text" id="setGuruDisiplin" value="${esc(s.namaGuruDisiplin)}" maxlength="100"></div>
+            <div class="form-group"><label>Nama Guru Disiplin (tandatangan surat)</label><input type="text" id="setGuruDisiplin" value="${esc(s.namaGuruDisiplin)}" maxlength="100"></div>
             <div class="form-group"><label>Alamat Sekolah</label><input type="text" id="setAlamat" value="${esc(s.alamatSekolah)}" maxlength="250" required></div>
             <div class="form-group"><label>No. Telefon Sekolah</label><input type="text" id="setTel" value="${esc(s.telSekolah)}" maxlength="30"></div>
             <div class="form-group"><label>E-mel Sekolah (rujukan privasi &amp; surat)</label><input type="email" id="setEmelSek" value="${esc(s.emelSekolah)}" maxlength="120"></div>
             <div class="form-group"><label>Notifikasi E-mel</label>${sel('setNotif', s.notifEmail === 'Ya' ? 'Ya' : 'Tidak', [['Ya', 'Aktif'], ['Tidak', 'Tidak aktif']])}</div>
             <div class="form-group"><label>Pendaftaran Sendiri di Halaman Log Masuk</label>${sel('setReg', s.pendaftaranTerbuka === 'Tidak' ? 'Tidak' : 'Ya', [['Ya', 'Dibuka (perlu kelulusan Admin)'], ['Tidak', 'Ditutup']])}</div>
-            <div class="form-group"><label>Kod Pendaftaran (DISYORKAN: beri kepada guru yang dibenarkan sahaja)</label><input type="text" id="setKod" value="${esc(s.kodPendaftaran)}" maxlength="30" autocomplete="off" placeholder="KOSONGKAN JIKA TIDAK MAHU KOD"></div>
+            <div class="form-group"><label>Kod Pendaftaran (DISYORKAN: beri kepada guru yang dibenarkan sahaja)</label><input type="text" id="setKod" value="${esc(s.kodPendaftaran)}" maxlength="30" autocomplete="off" placeholder="MIN. 8 AKSARA; KOSONGKAN JIKA TIDAK MAHU KOD"></div>
+            <div class="form-group"><label>Awalan No. Rujukan</label><input type="text" id="setAwalan" value="${esc(s.awalanRujukan || 'RJ')}" maxlength="6" required></div>
+            <div class="form-group"><label>Logo Sekolah (PNG/JPG/WEBP, maks 32 KB)</label><input type="file" id="setLogo" accept="image/png,image/jpeg,image/webp">
+              ${s.logo ? '<label class="check-row" style="margin-top:6px;"><input type="checkbox" id="setLogoPadam"><span>Buang logo ini (guna logo asal)</span></label>' : ''}</div>
           </div>
-          <div class="muted small" style="margin-bottom:10px;">Menukar tahun akademik akan memulakan semula nombor rujukan (cth. RJ-2027-0001). Peranan <b>Admin</b> hanya boleh dicipta oleh Admin di bawah; ia tidak boleh didaftar sendiri.</div>
+          <div class="form-group"><label>Jenis Tindakan (satu setiap baris)</label><textarea id="setJenis" rows="7" data-nouc required>${esc(s.jenisTindakan || '')}</textarea></div>
+          <div class="muted small" style="margin-bottom:10px;">Menukar tahun akademik akan memulakan semula nombor rujukan (cth. ${esc(s.awalanRujukan || 'RJ')}-2027-0001). Peranan <b>Admin</b> hanya boleh dicipta oleh Admin di bawah; ia tidak boleh didaftar sendiri.</div>
           <button type="submit" class="btn btn-primary">Simpan Tetapan Umum</button>
         </form>
       </div>
@@ -1871,6 +1988,10 @@ window.EDScene = (function () {
             <div class="form-group"><input type="text" id="sKp" placeholder="NO. KP (12 DIGIT)" inputmode="numeric" maxlength="14" required></div>
             <div class="form-group"><select id="sJantina"><option value="">JANTINA: AUTO DARI NO. KP</option><option value="LELAKI">1) LELAKI</option><option value="PEREMPUAN">2) PEREMPUAN</option></select></div>
             <div class="form-group"><select id="sKelas" required><option value="">-- PILIH KELAS --</option>${classOpts}</select></div>
+            <div class="form-group"><input type="text" id="sPenjaga" placeholder="NAMA IBU BAPA / PENJAGA" maxlength="100"></div>
+            <div class="form-group"><input type="text" id="sTel" placeholder="NO. TELEFON PENJAGA" maxlength="20" inputmode="tel"></div>
+            <div class="form-group"><input type="text" id="sAlamat" placeholder="ALAMAT RUMAH" maxlength="250"></div>
+            <label class="check-row"><input type="checkbox" id="sSetuju"><span>Kebenaran penjaga memproses data (PDPA) telah diterima</span></label>
             <button type="submit" class="btn btn-primary btn-sm">Daftar Murid</button>
           </form>
         </div>
@@ -1878,7 +1999,7 @@ window.EDScene = (function () {
 
       <div class="card">
         <div class="card-title">Import Murid Pukal (Salin dari Excel / CSV)</div>
-        <p class="muted small" style="margin-bottom:8px;">Satu murid setiap baris, lajur: <code>NAMA, NO. KP, JANTINA, KELAS</code> (dipisah koma atau tab). Jantina: <code>L</code>/<code>P</code> atau <code>LELAKI</code>/<code>PEREMPUAN</code>; kosongkan untuk ditentukan automatik daripada digit akhir No. KP. Kelas mesti sudah wujud. Maksimum 500 baris. Semua teks ditukar kepada HURUF BESAR.</p>
+        <p class="muted small" style="margin-bottom:8px;">Satu murid setiap baris, lajur: <code>NAMA, NO. KP, JANTINA, KELAS, NAMA PENJAGA, NO. TEL, KEBENARAN (YA/kosong), ALAMAT</code> (dipisah koma atau tab; empat lajur terakhir pilihan). Jantina: <code>L</code>/<code>P</code> atau <code>LELAKI</code>/<code>PEREMPUAN</code>; kosongkan untuk ditentukan automatik daripada digit akhir No. KP. Kelas mesti sudah wujud. Maksimum 500 baris. Semua teks ditukar kepada HURUF BESAR.</p>
         <form data-form="importStudents">
           <div class="form-group"><textarea id="impText" rows="6" placeholder="AHMAD BIN ALI, 100101101234, L, 4 AMANAH" required></textarea></div>
           <button type="submit" class="btn btn-primary btn-sm" id="btnImport"><i class="fa-solid fa-file-import"></i> Import</button>
@@ -1903,18 +2024,20 @@ window.EDScene = (function () {
     return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
       const parts = line.indexOf('\t') >= 0 ? line.split('\t') : line.split(',');
       const f = parts.map(x => x.trim());
-      return { nama: f[0], noKp: f[1], jantina: f[2], kelas: f[3] };
+      return { nama: f[0], noKp: f[1], jantina: f[2], kelas: f[3], namaPenjaga: f[4] || '', noTelPenjaga: f[5] || '',
+        persetujuan: f[6] || '', alamat: f.slice(7).join(', ').replace(/^"|"$/g, '') };
     }).filter(r => String(r.nama).toLowerCase() !== 'nama');
   }
 
   // ==================== 7. AUDIT LOG ====================
   function renderAuditLog() {
-    const rows = state.data.audit.map(a => `<tr><td style="white-space:nowrap;">${esc(a.timestamp)}</td>
-      <td>${esc(a.namaUser)} <small class="muted">(${esc(a.role)})</small></td><td><span class="badge badge-ringan">${esc(a.aktiviti)}</span></td><td>${esc(a.butiran)}</td></tr>`).join('')
-      || '<tr><td colspan="4" style="text-align:center;">Tiada rekod audit.</td></tr>';
+    const rows = state.data.audit.map((a, i) => `<tr><td style="white-space:nowrap;">${esc(a.timestamp)}</td>
+      <td>${esc(a.namaUser)} <small class="muted">(${esc(a.role)})</small></td><td><span class="badge badge-ringan">${esc(a.aktiviti)}</span></td><td>${esc(a.butiran)}</td>
+      <td>${a.aktiviti === 'PADAM AUDIT' ? '' : `<button class="btn btn-outline btn-sm" style="color:var(--danger);" data-act="delete-audit" data-i="${i}"><i class="fa-solid fa-trash"></i> Padam</button>`}</td></tr>`).join('')
+      || '<tr><td colspan="5" style="text-align:center;">Tiada rekod audit.</td></tr>';
     $('pageContainer').innerHTML = `
       <div class="card"><div class="card-title">Log Audit Keselamatan & Aktiviti Pengguna <small class="muted">(150 terkini)</small></div>
-        <div class="table-wrap"><table><thead><tr><th>Masa</th><th>Pengguna</th><th>Aktiviti</th><th>Butiran</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+        <div class="table-wrap"><table><thead><tr><th>Masa</th><th>Pengguna</th><th>Aktiviti</th><th>Butiran</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
   }
 
 
@@ -1926,7 +2049,7 @@ window.EDScene = (function () {
   function renderMaster() {
     const d = state.data;
     const classRows = d.classes.map(c => `<tr><td><strong>${esc(c.namaKelas)}</strong></td><td>${esc(c.tingkatan)}</td><td>${esc(c.guruKelas)}</td>
-      <td>${d.students.filter(s => s.kelas === c.namaKelas).length}</td><td style="white-space:nowrap;">${rowBtns('class', c.id)}</td></tr>`).join('')
+      <td>${activeStudents().filter(s => s.kelas === c.namaKelas).length}</td><td style="white-space:nowrap;">${rowBtns('class', c.id)}</td></tr>`).join('')
       || '<tr><td colspan="5" style="text-align:center;">Tiada kelas.</td></tr>';
     const catRows = d.categories.map(c => `<tr><td>${esc(c.kod)}</td><td>${esc(c.namaKesalahan)}</td><td><span class="badge badge-${tahapClass(c.tahap)}">${esc(c.tahap)}</span></td>
       <td>${esc(c.mataDemerit)}</td><td style="white-space:nowrap;">${rowBtns('category', c.id)}</td></tr>`).join('')
@@ -1947,6 +2070,13 @@ window.EDScene = (function () {
       <div class="card"><div class="card-title">Senarai Kelas</div>
         <div class="table-wrap"><table><thead><tr><th>Kelas</th><th>Tingkatan</th><th>Guru Kelas</th><th>Bil. Murid</th><th>Tindakan</th></tr></thead><tbody>${classRows}</tbody></table></div>
         <div class="muted small" style="margin-top:8px;">Kelas hanya boleh dipadam jika tiada murid. Menukar nama kelas akan memindahkan semua murid ke nama baharu.</div></div>
+      <div class="card"><div class="card-title">Naik Kelas Pukal (Hujung Tahun)</div>
+        <p class="muted small" style="margin-bottom:8px;">Pilih destinasi setiap kelas. Semua perpindahan dibuat serentak. TAMAT = murid disimpan bersama rekod tetapi tidak lagi muncul dalam pendaftaran kes.</p>
+        <form data-form="promote">
+          <div class="form-grid">${d.classes.map(c => `<div class="form-group"><label>${esc(c.namaKelas)} &rarr;</label>
+            <select data-from="${esc(c.namaKelas)}"><option value="">TIADA PERUBAHAN</option>${d.classes.filter(x => x.id !== c.id).map(x => `<option value="${esc(x.namaKelas)}">${esc(x.namaKelas)}</option>`).join('')}<option value="TAMAT">TAMAT / BERPINDAH</option></select></div>`).join('')}</div>
+          <button type="submit" class="btn btn-warning btn-sm" id="btnPromote">Naikkan Kelas</button>
+        </form></div>
       <div class="card"><div class="card-title">Senarai Kategori Kesalahan</div>
         <div class="table-wrap"><table><thead><tr><th>Kod</th><th>Kesalahan</th><th>Tahap</th><th>Mata</th><th>Tindakan</th></tr></thead><tbody>${catRows}</tbody></table></div>
         <div class="muted small" style="margin-top:8px;">Kes sedia ada mengekalkan tahap & mata asal semasa didaftarkan, walaupun kategori diedit atau dipadam.</div></div>`;
@@ -1959,7 +2089,7 @@ window.EDScene = (function () {
     const all = state.data.students.filter(s => (!k || s.kelas === k) &&
       (!q || String(s.nama).toLowerCase().includes(q) || String(s.noKp).includes(q)));
     const shown = all.slice(0, 50);
-    $('masterStudentBody').innerHTML = shown.map(s => `<tr><td><strong>${esc(s.nama)}</strong></td><td>${esc(s.noKp)}</td><td>${esc(s.jantina || '')}</td><td>${esc(s.kelas)}</td>
+    $('masterStudentBody').innerHTML = shown.map(s => `<tr><td><strong>${esc(s.nama)}</strong>${s.status === 'Tamat' ? ' <span class="badge badge-off">TAMAT</span>' : ''}${s.persetujuan === 'Ya' ? '' : ' <span class="badge badge-menunggu">TIADA KEBENARAN PDPA</span>'}</td><td>${esc(s.noKp)}</td><td>${esc(s.jantina || '')}</td><td>${esc(s.kelas)}</td>
       <td style="white-space:nowrap;">${rowBtns('student', s.id)}</td></tr>`).join('')
       || '<tr><td colspan="5" style="text-align:center;">Tiada murid ditemui.</td></tr>';
     $('masterCount').textContent = `Memaparkan ${shown.length} daripada ${all.length} murid.` + (all.length > 50 ? ' Gunakan carian untuk menapis.' : '');
@@ -1968,7 +2098,14 @@ window.EDScene = (function () {
   const EDIT_DEFS = {
     student: { title: 'Edit Murid', update: 'updateStudent', del: 'deleteStudent', list: () => state.data.students,
       confirm: 'Padam murid ini? Tindakan ini tidak boleh diundur.',
-      fields: [['nama', 'Nama Murid', 'text'], ['noKp', 'No. KP (12 digit)', 'text'], ['jantina', 'Jantina', 'jantina'], ['kelas', 'Kelas', 'class']] },
+      fields: [['nama', 'Nama Murid', 'text'], ['noKp', 'No. KP (12 digit)', 'text'], ['jantina', 'Jantina', 'jantina'], ['kelas', 'Kelas', 'class'],
+        ['namaPenjaga', 'Nama Penjaga', 'text'], ['noTelPenjaga', 'No. Telefon Penjaga', 'text'], ['alamat', 'Alamat', 'text'],
+        ['persetujuan', 'Kebenaran PDPA Penjaga', 'consent'], ['status', 'Status Murid', 'studentStatus']] },
+    action: { title: 'Edit Tindakan', update: 'updateAction', del: 'deleteAction', list: () => state.data.actions,
+      confirm: 'Padam tindakan ini? Status kes akan dikira semula.',
+      fields: [['jenisTindakan', 'Jenis Tindakan', 'jenis'], ['catatanSusulan', 'Catatan Susulan', 'area']] },
+    case: { title: 'Betulkan Kes', update: 'updateCase', list: () => state.data.cases,
+      fields: [['idMurid', 'Murid', 'student'], ['idKategori', 'Kategori Kesalahan', 'category'], ['tarikh', 'Tarikh', 'date'], ['masa', 'Masa', 'time'], ['tempat', 'Tempat', 'text'], ['huraian', 'Huraian', 'area']] },
     class: { title: 'Edit Kelas', update: 'updateClass', del: 'deleteClass', list: () => state.data.classes,
       confirm: 'Padam kelas ini?',
       fields: [['namaKelas', 'Nama Kelas', 'text'], ['tingkatan', 'Tingkatan', 'text'], ['guruKelas', 'Guru Kelas', 'text']] },
@@ -1984,7 +2121,9 @@ window.EDScene = (function () {
     const rec = def && def.list().find(x => x.id === id);
     if (!rec) return;
     state.edit = { type: type, id: id };
+    if (type === 'action') closeModal('caseModal');
     const sel = (name, opts, cur) => `<select name="${name}">${opts.map(o => `<option value="${esc(o)}" ${o === cur ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+    const pick = (name, opts, cur) => `<select name="${name}">${opts.map(o => `<option value="${esc(o[0])}" ${o[0] === cur ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
     $('editTitle').textContent = def.title;
     $('editBody').innerHTML = def.fields.map(([name, label, kind]) => {
       let input;
@@ -1992,6 +2131,16 @@ window.EDScene = (function () {
       else if (kind === 'tahap') input = sel(name, ['Ringan', 'Sederhana', 'Berat'], rec[name]);
       else if (kind === 'role') input = sel(name, ['Guru', 'Unit Disiplin', 'Admin'], rec[name]);
       else if (kind === 'jantina') input = sel(name, ['LELAKI', 'PEREMPUAN'], rec[name]);
+      else if (kind === 'jenis') { const l = jenisTindakan(); input = sel(name, l.indexOf(rec[name]) < 0 ? [rec[name]].concat(l) : l, rec[name]); }
+      else if (kind === 'consent') input = pick(name, [['', 'BELUM DITERIMA'], ['Ya', 'TELAH DITERIMA']], rec[name] || '');
+      else if (kind === 'studentStatus') input = pick(name, [['Aktif', 'AKTIF'], ['Tamat', 'TAMAT / BERPINDAH']], rec[name] || 'Aktif');
+      else if (kind === 'student') input = pick(name, state.data.students.filter(x => x.status !== 'Tamat' || x.id === rec.idMurid).map(x => [x.id, x.nama + ' (' + x.kelas + ')']), rec.idMurid);
+      else if (kind === 'category') {
+        const now = state.data.categories.find(x => x.namaKesalahan === rec.kategori);
+        input = pick(name, (now ? [] : [['', 'KEKAL: ' + rec.kategori]]).concat(state.data.categories.map(x => [x.id, x.namaKesalahan])), now ? now.id : '');
+      }
+      else if (kind === 'area') input = `<textarea name="${name}" rows="4" maxlength="2000">${esc(rec[name])}</textarea>`;
+      else if (kind === 'date' || kind === 'time') input = `<input type="${kind}" name="${name}" value="${esc(rec[name])}" required>`;
       else input = `<input type="${kind === 'number' ? 'number' : kind === 'email' ? 'email' : 'text'}" name="${name}" value="${esc(rec[name])}" ${kind === 'number' ? 'min="0" max="100"' : ''}>`;
       return `<div class="form-group"><label>${esc(label)}</label>${input}</div>`;
     }).join('');
@@ -2001,13 +2150,14 @@ window.EDScene = (function () {
   function submitEdit(form) {
     const def = EDIT_DEFS[state.edit.type];
     const payload = { id: state.edit.id };
+    if (state.edit.type === 'case') payload.noRujukan = (state.data.cases.find(c => c.id === state.edit.id) || {}).noRujukan;
     Array.from(form.elements).forEach(el => { if (el.name) payload[el.name] = el.value; });
     return adminCall(def.update, payload, $('btnEdit'), () => closeModal('editModal'));
   }
 
   function deleteItem(type, id) {
     const def = EDIT_DEFS[type];
-    if (def && def.del && confirm(def.confirm)) adminCall(def.del, { id: id });
+    if (def && def.del && confirm(def.confirm)) adminCall(def.del, { id: id }, null, () => closeModal('caseModal'));
   }
 
   // ==================== PROFIL & E-MEL ====================
@@ -2042,8 +2192,11 @@ window.EDScene = (function () {
       const res = await api('changePassword', { oldPassword: $('pwOld').value, newPassword: $('pwNew').value });
       if (!res.ok) return res.silent || toast(res.msg, 'error');
       toast(res.msg, 'success');
+      if (res.deviceToken) lsSet(deviceKey(state.user.username), res.deviceToken);
+      const wasForced = state.forcePw;
       state.forcePw = false;
       closeModal('pwModal');
+      if (wasForced) refreshData();
     });
   }
 
@@ -2178,10 +2331,26 @@ window.EDScene = (function () {
     edit: submitEdit,
     profile: submitProfile,
     archive: submitArchive,
-    general: f => adminCall('saveGeneral', { data: {
+    general: async f => {
+      const data = {
       namaSekolah: $('setNamaSekolah').value, tahunAkademik: $('setTahun').value, namaGuruDisiplin: $('setGuruDisiplin').value,
       alamatSekolah: $('setAlamat').value, telSekolah: $('setTel').value, emelSekolah: $('setEmelSek').value,
-      notifEmail: $('setNotif').value, pendaftaranTerbuka: $('setReg').value, kodPendaftaran: $('setKod').value } }, f.querySelector('button[type=submit]')),
+      notifEmail: $('setNotif').value, pendaftaranTerbuka: $('setReg').value, kodPendaftaran: $('setKod').value,
+      awalanRujukan: $('setAwalan').value, jenisTindakan: $('setJenis').value };
+      const file = $('setLogo').files[0];
+      if (file) {
+        if (file.size > 32 * 1024) return toast('Logo melebihi 32 KB. Kecilkan gambar dahulu.', 'error');
+        data.logo = await readFileAsDataUrl(file);
+      } else if ($('setLogoPadam') && $('setLogoPadam').checked) data.logo = '';
+      return adminCall('saveGeneral', { data: data }, f.querySelector('button[type=submit]'));
+    },
+    promote: f => {
+      const map = {};
+      f.querySelectorAll('select[data-from]').forEach(x => { if (x.value) map[x.dataset.from] = x.value; });
+      if (!Object.keys(map).length) return toast('Tiada perubahan kelas dipilih.', 'error');
+      const v = prompt('Naik kelas untuk ' + Object.keys(map).length + ' kelas. Taip NAIK untuk mengesahkan:');
+      if (v !== null) return adminCall('promoteClasses', { map: map, confirm: v }, $('btnPromote'));
+    },
     addUser: f => {
       if (!pwGuard($('uPass').value, { username: $('uUser').value, nama: $('uNama').value })) return;
       return adminCall('addUser', {
@@ -2192,7 +2361,8 @@ window.EDScene = (function () {
     addCategory: f => adminCall('addCategory', {
       kod: $('catKod').value, namaKesalahan: $('catNama').value, tahap: $('catTahap').value, mataDemerit: $('catMata').value }, f.querySelector('button[type=submit]')),
     addStudent: f => adminCall('addStudent', {
-      nama: $('sNama').value, noKp: $('sKp').value, jantina: $('sJantina').value, kelas: $('sKelas').value }, f.querySelector('button[type=submit]')),
+      nama: $('sNama').value, noKp: $('sKp').value, jantina: $('sJantina').value, kelas: $('sKelas').value,
+      namaPenjaga: $('sPenjaga').value, noTelPenjaga: $('sTel').value, alamat: $('sAlamat').value, persetujuan: $('sSetuju').checked ? 'Ya' : '' }, f.querySelector('button[type=submit]')),
     importStudents: async f => {
       const rows = parseImport($('impText').value);
       if (!rows.length) return toast('Tiada baris data sah.', 'error');
@@ -2208,6 +2378,11 @@ window.EDScene = (function () {
     logout: () => doLogout(),
     'toggle-sidebar': () => $('sidebar').classList.toggle('open'),
     'open-case': el => openCase(el.dataset.ref),
+    'edit-case': el => { closeModal('caseModal'); openEdit('case', el.dataset.id); },
+    'cancel-case': el => {
+      const sebab = prompt('Batalkan kes ' + el.dataset.ref + '? Rekod kekal tetapi tidak dikira.\n\nNyatakan sebab:');
+      if (sebab && sebab.trim()) adminCall('cancelCase', { noRujukan: el.dataset.ref, sebab: sebab }, null, () => closeModal('caseModal'));
+    },
     'view-proof': el => viewProof(el.dataset.ref, el),
     'close-modal': el => closeModal(el.dataset.modal),
     'open-password': () => openPassword(false),
@@ -2216,6 +2391,27 @@ window.EDScene = (function () {
     'edit-item': el => openEdit(el.dataset.type, el.dataset.id),
     'delete-item': el => deleteItem(el.dataset.type, el.dataset.id),
     'print-letter': printLetter,
+    'draft-letter': draftLetter,
+    'delete-draft': deleteDraft,
+    'print-draft': () => printHtml($('letterDraft').innerHTML),
+    'edit-letter': el => {
+      const f = LETTER_FIELDS.find(x => x[0] === el.dataset.key);
+      const v = prompt(f[1] + ':', state.data.settings[f[0]] || '');
+      if (v !== null) adminCall('saveLetter', { [f[0]]: v });
+    },
+    'delete-letter': el => {
+      const f = LETTER_FIELDS.find(x => x[0] === el.dataset.key);
+      if (confirm('Padam ' + f[1] + '?')) adminCall('saveLetter', { [f[0]]: '' });
+    },
+    'delete-case': el => {
+      const v = prompt('PADAM KEKAL kes ' + el.dataset.ref + ' berserta semua tindakannya?\nTidak boleh diundur.\n\nTaip PADAM untuk mengesahkan:');
+      if (v !== null) adminCall('deleteCase', { noRujukan: el.dataset.ref, sah: v });
+    },
+    'delete-archive': el => { if (confirm('Buang entri arkib ini daripada senarai? Fail di Drive tidak dipadam.')) adminCall('deleteArchive', { id: el.dataset.id }); },
+    'delete-audit': el => {
+      const a = state.data.audit[Number(el.dataset.i)];
+      if (a && confirm('Padam rekod audit ini? Tidak boleh diundur.')) adminCall('deleteAudit', { timestamp: a.timestamp, userId: a.userId, aktiviti: a.aktiviti, butiran: a.butiran });
+    },
     'print-summary': printSummary,
     'print-student': printStudent,
     'auth-tab': el => switchAuthTab(el.dataset.tab),
@@ -2246,6 +2442,13 @@ window.EDScene = (function () {
     if (!el || !acts[el.dataset.act]) return;
     if (el.tagName === 'A') e.preventDefault();
     acts[el.dataset.act](el);
+  });
+
+  // Tampal sebagai teks biasa dalam draf surat
+  document.addEventListener('paste', e => {
+    if (!(e.target.closest && e.target.closest('#letterDraft'))) return;
+    e.preventDefault();
+    document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
   });
 
   document.addEventListener('submit', e => {
